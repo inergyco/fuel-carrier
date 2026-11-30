@@ -8,6 +8,7 @@ import { Avatar } from "../ui/Avatar";
 import { Pagination } from "../ui/Pagination";
 import { usePagination } from "../ui/usePagination";
 import { cn } from "../utils";
+import { CarDriverAssignmentHistoryListSkeleton } from "./CarDetailPageSkeleton";
 
 export type CarDriverAssignmentHistoryLabelScope = "external" | "internal";
 
@@ -47,9 +48,9 @@ export function CarDriverAssignmentHistorySection({
       </div>
 
       {assignmentsQuery.isLoading && !result ? (
-        <p className="text-sm text-base-content/50">
-          {carLabels.driverAssignmentHistoryLoading()}
-        </p>
+        <CarDriverAssignmentHistoryListSkeleton
+          label={carLabels.driverAssignmentHistoryLoading()}
+        />
       ) : (result?.items.length ?? 0) === 0 ? (
         <p className="text-sm text-base-content/50">
           {carLabels.driverAssignmentHistoryEmpty()}

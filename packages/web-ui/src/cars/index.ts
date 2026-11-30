@@ -8,6 +8,10 @@ export {
   DEFAULT_TANK_COUNT,
 } from './fuel-truck'
 export {
+  CarDetailPageSkeleton,
+  type CarDetailPageSkeletonProps,
+} from './CarDetailPageSkeleton'
+export {
   CarTanksSection,
   type CarTanksSectionLabels,
   type CarTanksSectionProps,

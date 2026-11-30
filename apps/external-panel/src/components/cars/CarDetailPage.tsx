@@ -1,6 +1,7 @@
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import { isCompanyUserAdmin } from "@fuel-carrier/shared-types";
 import {
+  CarDetailPageSkeleton,
   CarDriverAssignmentHistorySection,
   CarTanksSection,
 } from "@fuel-carrier/web-ui/cars";
@@ -27,11 +28,7 @@ export function CarDetailPage({ carId }: CarDetailPageProps) {
   const custody = useCarCustody();
 
   if (carQuery.isLoading) {
-    return (
-      <p className="text-sm text-base-content/50">
-        {LL.externalPanel.cars.loading()}
-      </p>
-    );
+    return <CarDetailPageSkeleton label={LL.externalPanel.cars.loading()} />;
   }
 
   if (isNotFound) {

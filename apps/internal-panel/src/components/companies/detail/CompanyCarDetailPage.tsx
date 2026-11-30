@@ -1,6 +1,7 @@
 import type { Car } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import {
+  CarDetailPageSkeleton,
   CarOverviewSection,
   CarTanksSection,
   CarDriverAssignmentHistorySection,
@@ -30,9 +31,10 @@ export function CompanyCarDetailPage({
 
   if (carQuery.isLoading) {
     return (
-      <p className="text-sm text-base-content/50">
-        {LL.internalPanel.companies.loading()}
-      </p>
+      <CarDetailPageSkeleton
+        label={LL.internalPanel.companies.loading()}
+        showFirmwareIdentity
+      />
     )
   }
 
