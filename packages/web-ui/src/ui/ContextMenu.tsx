@@ -19,11 +19,11 @@ export type ContextMenuTone = "default" | "primary" | "danger" | "success";
 
 const contextMenuToneClassName: Record<ContextMenuTone, string> = {
   default:
-    "border border-base-content/12 bg-panel-wash/45 text-base-content/80 hover:bg-base-content/5",
-  primary: "bg-primary text-primary-content hover:bg-primary/90",
-  danger: "border border-error/25 bg-error/10 text-error hover:bg-error/15",
-  success:
-    "border border-success/25 bg-success/10 text-success hover:bg-success/15",
+    "text-base-content/75 hover:bg-base-content/6 hover:text-base-content focus-visible:bg-base-content/6 focus-visible:text-base-content [&_svg]:text-base-content/45 hover:[&_svg]:text-base-content/70 focus-visible:[&_svg]:text-base-content/70",
+  primary:
+    "text-primary hover:bg-primary/8 focus-visible:bg-primary/8",
+  danger: "text-error hover:bg-error/8 focus-visible:bg-error/8",
+  success: "text-success hover:bg-success/8 focus-visible:bg-success/8",
 };
 
 type ContextMenuContextValue = {
@@ -194,7 +194,7 @@ export function ContextMenu({
           onClick={handleMenuClick}
           onKeyDown={handleMenuKeyDown}
           className={cn(
-            "absolute end-0 z-30 mt-2 w-fit flex-col gap-1.5 overflow-y-auto rounded-2xl border border-base-content/8 bg-panel-overlay/95 p-1.5 shadow-lg backdrop-blur-xl",
+            "absolute end-0 z-30 mt-2 w-max min-w-52 max-w-[min(18rem,calc(100vw-2rem))] flex-col gap-0.5 overflow-y-auto rounded-2xl border border-base-content/8 bg-panel-overlay/95 p-1.5 shadow-lg backdrop-blur-xl",
             "max-h-[min(24rem,calc(100svh-6rem))]",
             open ? "flex" : "hidden",
             panelClassName,
@@ -209,7 +209,7 @@ export function ContextMenu({
 
 export const contextMenuItemClassName = (tone: ContextMenuTone = "default") =>
   cn(
-    "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-start text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60",
+    "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-sm font-medium outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-60",
     contextMenuToneClassName[tone],
   );
 

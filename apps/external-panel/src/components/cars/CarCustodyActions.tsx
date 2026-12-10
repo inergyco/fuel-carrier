@@ -39,7 +39,7 @@ export function CarCustodyActions({
 
   if (layout === 'menu') {
     return (
-      <ContextMenuItem tone="primary" icon={icon} onClick={handleChange}>
+      <ContextMenuItem icon={icon} onClick={handleChange}>
         {LL.externalPanel.cars.changeDriver()}
       </ContextMenuItem>
     )
