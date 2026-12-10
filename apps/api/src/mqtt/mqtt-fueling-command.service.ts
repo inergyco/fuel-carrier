@@ -19,7 +19,10 @@ import { CarsReader } from '../cars/cars-reader.service';
 import { createApiException } from '../common/exceptions/api.exception';
 import { TenantDbService } from '../database/tenant-db.service';
 import { REDIS } from '../redis/redis.tokens';
-import { MqttAckCommandService } from './mqtt-ack-command.service';
+import {
+  MqttAckCommandService,
+  TRUCK_TIMEOUT_MESSAGE,
+} from './mqtt-ack-command.service';
 import { MqttBrokerService } from './mqtt-broker.service';
 import {
   MQTT_FUELING_ACK_CHANNEL,
@@ -111,8 +114,8 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
     } catch {
       throw createApiException(
         HttpStatus.GATEWAY_TIMEOUT,
-        ApiErrorCode.INTERNAL_ERROR,
-        'Timed out waiting for truck fueling acknowledgement',
+        'TRUCK_TIMEOUT',
+        TRUCK_TIMEOUT_MESSAGE,
       );
     }
 

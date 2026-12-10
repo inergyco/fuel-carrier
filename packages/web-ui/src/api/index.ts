@@ -7,6 +7,7 @@ export {
 export {
   ApiClientError,
   isApiClientError,
+  isTruckTimeoutError,
   type ApiErrorBody,
   type ApiFieldError,
   type ApiSuccessResponse,

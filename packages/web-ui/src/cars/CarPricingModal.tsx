@@ -10,7 +10,7 @@ import {
   type UpdateCarPricingFormInput,
 } from '@fuel-carrier/shared-validation/car/pricing'
 import type { UseFormSetError } from 'react-hook-form'
-import { applyApiFieldErrors, isApiClientError } from '../api'
+import { applyApiFieldErrors, isApiClientError, isTruckTimeoutError } from '../api'
 import {
   Form,
   useForm,
@@ -137,6 +137,10 @@ function applyPricingSaveError(
 ): string | null {
   if (hasFirmwareIdentityError(error)) {
     return LL.common.companyPricing.firmwareIdentityRequired()
+  }
+
+  if (isTruckTimeoutError(error)) {
+    return LL.common.truckTimeout()
   }
 
   return applyApiFieldErrors({

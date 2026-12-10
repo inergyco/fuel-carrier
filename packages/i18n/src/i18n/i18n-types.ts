@@ -490,6 +490,10 @@ type RootTranslation = {
 			 */
 			offline: string
 		}
+		/**
+		 * T​h​e​ ​t​r​u​c​k​ ​d​i​d​ ​n​o​t​ ​r​e​s​p​o​n​d​.​ ​T​r​y​ ​a​g​a​i​n​.
+		 */
+		truckTimeout: string
 		queryError: {
 			/**
 			 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​i​s​ ​d​a​t​a​.​ ​T​r​y​ ​a​g​a​i​n​.
@@ -4986,6 +4990,10 @@ export type TranslationFunctions = {
 			 */
 			offline: () => LocalizedString
 		}
+		/**
+		 * The truck did not respond. Try again.
+		 */
+		truckTimeout: () => LocalizedString
 		queryError: {
 			/**
 			 * Couldn’t load this data. Try again.

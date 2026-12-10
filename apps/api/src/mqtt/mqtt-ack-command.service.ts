@@ -11,6 +11,9 @@ import { MqttBrokerService } from './mqtt-broker.service';
 
 const MQTT_ACK_TIMEOUT_MS = 20_000;
 
+/** High-level client message when a truck never acknowledges a command. */
+export const TRUCK_TIMEOUT_MESSAGE = 'The truck did not respond in time.';
+
 export type MqttAckEvent = {
   carId: string;
   commandId: number;

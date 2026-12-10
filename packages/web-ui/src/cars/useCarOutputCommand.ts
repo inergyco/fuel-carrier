@@ -5,7 +5,7 @@ import type {
 } from '@fuel-carrier/shared-types'
 import { CarOutputActions } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { api, isApiClientError } from '../api'
+import { api, isApiClientError, isTruckTimeoutError } from '../api'
 import { useMutation } from '../query'
 import { useToast } from '../ui'
 
@@ -47,7 +47,13 @@ export function useCarOutputCommand() {
       )
     },
     onError: function onOutputCommandError(error) {
-      toast.error(localizeCarOutputError(error, LL.common.carOutput))
+      toast.error(
+        localizeCarOutputError(error, {
+          firmwareIdentityRequired: LL.common.carOutput.firmwareIdentityRequired,
+          truckTimeout: LL.common.truckTimeout,
+          failed: LL.common.carOutput.failed,
+        }),
+      )
     },
   })
 
@@ -95,6 +101,7 @@ function localizeCarOutputError(
   error: unknown,
   labels: {
     firmwareIdentityRequired: () => string
+    truckTimeout: () => string
     failed: () => string
   },
 ): string {
@@ -107,6 +114,10 @@ function localizeCarOutputError(
   )
   if (missingFirmware) {
     return labels.firmwareIdentityRequired()
+  }
+
+  if (isTruckTimeoutError(error)) {
+    return labels.truckTimeout()
   }
 
   return labels.failed()

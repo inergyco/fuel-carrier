@@ -143,6 +143,7 @@ const fa: Translation = {
       online: "آنلاین",
       offline: "آفلاین",
     },
+    truckTimeout: "خودرو پاسخ نداد. دوباره تلاش کنید.",
     queryError: {
       loadFailed: "بارگذاری این داده‌ها ممکن نشد. دوباره تلاش کنید.",
       retry: "تلاش مجدد",

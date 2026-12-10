@@ -1,15 +1,15 @@
-import type { CarPricing } from '@fuel-carrier/shared-types';
-import { z, type RefinementCtx } from 'zod';
+import type { CarPricing } from "@fuel-carrier/shared-types";
+import { z, type RefinementCtx } from "zod";
 
 export const CAR_PRICING_KEYS = [
-  'petrolPricePerLiter',
-  'feeThresholdX',
-  'feeThresholdY',
-  'feeThresholdZ',
-  'feeUpToX',
-  'feeXToY',
-  'feeYToZ',
-  'feeAboveZ',
+  "petrolPricePerLiter",
+  "feeThresholdX",
+  "feeThresholdY",
+  "feeThresholdZ",
+  "feeUpToX",
+  "feeXToY",
+  "feeYToZ",
+  "feeAboveZ",
 ] as const satisfies readonly (keyof CarPricing)[];
 
 export type CarPricingValidationMessages = {
@@ -20,17 +20,17 @@ export type CarPricingValidationMessages = {
 };
 
 function toNullableNumber(value: unknown): unknown {
-  if (value === '' || value === undefined || value === null) {
+  if (value === "" || value === undefined || value === null) {
     return null;
   }
 
-  if (typeof value === 'number') {
+  if (typeof value === "number") {
     return Number.isFinite(value) ? value : value;
   }
 
-  if (typeof value === 'string') {
+  if (typeof value === "string") {
     const trimmed = value.trim();
-    if (trimmed === '') {
+    if (trimmed === "") {
       return null;
     }
     const parsed = Number(trimmed);
@@ -41,15 +41,27 @@ function toNullableNumber(value: unknown): unknown {
 }
 
 function nullableNonNegativeNumber(messages: CarPricingValidationMessages) {
-  return z.preprocess(
-    toNullableNumber,
-    z.union([
-      z.null(),
-      z
-        .number({ error: messages.numberInvalid })
-        .nonnegative({ error: messages.numberNegative }),
-    ]),
-  );
+  return z.unknown().transform(function parseNullableNumber(
+    value,
+    ctx,
+  ): number | null {
+    const parsed = toNullableNumber(value);
+    if (parsed === null) {
+      return null;
+    }
+
+    if (typeof parsed !== "number" || !Number.isFinite(parsed)) {
+      ctx.addIssue({ code: "custom", message: messages.numberInvalid });
+      return z.NEVER;
+    }
+
+    if (parsed < 0) {
+      ctx.addIssue({ code: "custom", message: messages.numberNegative });
+      return z.NEVER;
+    }
+
+    return parsed;
+  });
 }
 
 export function carPricingObjectSchema(messages: CarPricingValidationMessages) {
@@ -82,7 +94,7 @@ export function refineCarPricing(
     for (const key of CAR_PRICING_KEYS) {
       if (data[key] === undefined) {
         ctx.addIssue({
-          code: 'custom',
+          code: "custom",
           message: messages.pricingIncomplete,
           path: [key],
         });
@@ -99,7 +111,7 @@ export function refineCarPricing(
     for (const key of CAR_PRICING_KEYS) {
       if (data[key] === null) {
         ctx.addIssue({
-          code: 'custom',
+          code: "custom",
           message: messages.pricingIncomplete,
           path: [key],
         });
@@ -118,12 +130,12 @@ export function refineCarPricing(
 
   if (!(x > 0 && x < y && y < z)) {
     for (const key of [
-      'feeThresholdX',
-      'feeThresholdY',
-      'feeThresholdZ',
+      "feeThresholdX",
+      "feeThresholdY",
+      "feeThresholdZ",
     ] as const) {
       ctx.addIssue({
-        code: 'custom',
+        code: "custom",
         message: messages.feeThresholdOrder,
         path: [key],
       });
@@ -131,27 +143,29 @@ export function refineCarPricing(
   }
 }
 
+export type UpdateCarPricingFormInput = z.input<
+  ReturnType<typeof carPricingObjectSchema>
+>;
+
 export function createUpdateCarPricingDtoSchema(
   messages: CarPricingValidationMessages,
-) {
+): z.ZodType<CarPricing, UpdateCarPricingFormInput> {
+  // Zod infers each transformed field as optional. A successful parse still
+  // returns every CarPricing key as number | null.
   return carPricingObjectSchema(messages).superRefine((data, ctx) => {
     refineCarPricing(data, ctx, messages);
-  });
+  }) as z.ZodType<CarPricing, UpdateCarPricingFormInput>;
 }
 
 const defaultPricingMessages: CarPricingValidationMessages = {
-  numberInvalid: 'Must be a valid number',
-  numberNegative: 'Must be zero or greater',
+  numberInvalid: "Must be a valid number",
+  numberNegative: "Must be zero or greater",
   pricingIncomplete:
-    'Petrol price and all fee range fields must be set together',
-  feeThresholdOrder: 'Fee thresholds must satisfy 0 < x < y < z',
+    "Petrol price and all fee range fields must be set together",
+  feeThresholdOrder: "Fee thresholds must satisfy 0 < x < y < z",
 };
 
 export const updateCarPricingDtoSchema: z.ZodType<CarPricing> =
   createUpdateCarPricingDtoSchema(defaultPricingMessages);
 
 export type UpdateCarPricingDto = CarPricing;
-
-export type UpdateCarPricingFormInput = z.input<
-  ReturnType<typeof createUpdateCarPricingDtoSchema>
->;

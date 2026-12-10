@@ -142,6 +142,7 @@ const en: BaseTranslation = {
       online: 'Online',
       offline: 'Offline',
     },
+    truckTimeout: 'The truck did not respond. Try again.',
     queryError: {
       loadFailed: 'Couldn’t load this data. Try again.',
       retry: 'Retry',

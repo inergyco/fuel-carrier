@@ -22,7 +22,10 @@ import { cars } from '../database/schema/cars.schema';
 import { internalTenantContext } from '../database/tenant-context.utils';
 import { TenantDbService } from '../database/tenant-db.service';
 import { REDIS } from '../redis/redis.tokens';
-import { MqttAckCommandService } from './mqtt-ack-command.service';
+import {
+  MqttAckCommandService,
+  TRUCK_TIMEOUT_MESSAGE,
+} from './mqtt-ack-command.service';
 import { MqttBrokerService } from './mqtt-broker.service';
 import {
   MQTT_OUTPUT_ACK_CHANNEL,
@@ -149,8 +152,8 @@ export class MqttOutputCommandService extends MqttAckCommandService<MqttOutputAc
     } catch {
       throw createApiException(
         HttpStatus.GATEWAY_TIMEOUT,
-        ApiErrorCode.INTERNAL_ERROR,
-        'Timed out waiting for truck output acknowledgement',
+        'TRUCK_TIMEOUT',
+        TRUCK_TIMEOUT_MESSAGE,
       );
     }
 
