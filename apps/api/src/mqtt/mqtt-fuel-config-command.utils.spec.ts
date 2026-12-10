@@ -107,7 +107,7 @@ describe('mqtt-fuel-config-command.utils', () => {
         fuelConfig: {
           pricePerLiter: 5000,
           wage: [250, 350, 350, 350],
-          volumeThresholdLiters: [10, 50, 100, 10000],
+          volumeThresholdLiters: [10, 50, 100, 40_000],
         },
         message: 'programmed and verified',
         deviceTime: '2026-11-13T18:05:00+03:30',
@@ -123,7 +123,7 @@ describe('mqtt-fuel-config-command.utils', () => {
       fuelConfig: {
         pricePerLiter: 5000,
         wage: [250, 350, 350, 350],
-        volumeThresholdLiters: [10, 50, 100, 10000],
+        volumeThresholdLiters: [10, 50, 100, 40_000],
       },
       deviceTime: '2026-11-13T18:05:00+03:30',
     });
