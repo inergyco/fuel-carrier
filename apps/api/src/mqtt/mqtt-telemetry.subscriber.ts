@@ -8,6 +8,7 @@ import {
   parseTelemetryPayload,
   type TelemetrySample,
 } from './mqtt-telemetry.utils';
+import { isFuelingAckTopic } from './mqtt-fueling-command.utils';
 import { isOutputAckTopic } from './mqtt-output-command.utils';
 
 @Injectable()
@@ -27,8 +28,8 @@ export class MqttTelemetrySubscriber implements OnModuleInit {
   }
 
   private async _handleMessage(topic: string, payload: Buffer): Promise<void> {
-    // Output ACKs are handled by MqttOutputCommandService on the same fan-out.
-    if (isOutputAckTopic(topic)) {
+    // Command ACKs are handled by their own services on the same fan-out.
+    if (isOutputAckTopic(topic) || isFuelingAckTopic(topic)) {
       return;
     }
 

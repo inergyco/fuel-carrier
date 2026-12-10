@@ -21,6 +21,7 @@ import type {
   Car,
   CarDriverAssignment,
   CarFleetStats,
+  CarFuelingCommandResult,
   CarMqttCredentials,
   CarOutputCommandResult,
   PaginatedResult,
@@ -36,6 +37,10 @@ import {
   updateCarPricingDtoSchema,
   type UpdateCarPricingDto,
 } from '@fuel-carrier/shared-validation/car/pricing';
+import {
+  carFuelingCommandDtoSchema,
+  type CarFuelingCommandDto,
+} from '@fuel-carrier/shared-validation/car/fueling-command';
 import {
   carOutputCommandDtoSchema,
   type CarOutputCommandDto,
@@ -58,6 +63,7 @@ import {
 } from '../common/dto/resource-list-query.dto';
 import { tenantContextFromSession } from '../database/tenant-context.utils';
 import { MqttCredentialsService } from '../mqtt/mqtt-credentials.service';
+import { MqttFuelingCommandService } from '../mqtt/mqtt-fueling-command.service';
 import { MqttOutputCommandService } from '../mqtt/mqtt-output-command.service';
 import {
   ApiEnvelopeBadRequestResponse,
@@ -69,6 +75,10 @@ import {
 import { CarDriverAssignmentDto } from '../swagger/dto/car-driver-assignment.dto';
 import { CarFleetStatsDto } from '../swagger/dto/car-fleet-stats.dto';
 import { CarMqttCredentialsDto } from '../swagger/dto/car-mqtt-credentials.dto';
+import {
+  CarFuelingCommandRequestDto,
+  CarFuelingCommandResultDto,
+} from '../swagger/dto/car-fueling-command.dto';
 import {
   CarOutputCommandRequestDto,
   CarOutputCommandResultDto,
@@ -90,6 +100,7 @@ export class ExternalCarsController {
     private readonly carDriverAssignmentsService: CarDriverAssignmentsService,
     private readonly mqttCredentialsService: MqttCredentialsService,
     private readonly mqttOutputCommandService: MqttOutputCommandService,
+    private readonly mqttFuelingCommandService: MqttFuelingCommandService,
   ) {}
 
   @Get()
@@ -214,6 +225,31 @@ export class ExternalCarsController {
     dto: CarOutputCommandDto,
   ): Promise<CarOutputCommandResult> {
     return this.mqttOutputCommandService.sendOutputCommand(
+      tenantContextFromSession(user),
+      id,
+      dto.action,
+    );
+  }
+
+  @Post(':id/fueling')
+  @UseGuards(CompanyUserAdminGuard)
+  @ApiOperation({
+    summary:
+      'Turn the truck fueling system on or off (GPIO22) via MQTT and wait for device ACK',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ type: CarFuelingCommandRequestDto })
+  @ApiEnvelopeOkResponse(CarFuelingCommandResultDto)
+  @ApiEnvelopeBadRequestResponse()
+  @ApiEnvelopeNotFoundResponse()
+  @ApiEnvelopeUnauthorizedResponse()
+  sendFuelingCommand(
+    @CurrentUser() user: AuthSession,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(carFuelingCommandDtoSchema))
+    dto: CarFuelingCommandDto,
+  ): Promise<CarFuelingCommandResult> {
+    return this.mqttFuelingCommandService.sendFuelingCommand(
       tenantContextFromSession(user),
       id,
       dto.action,

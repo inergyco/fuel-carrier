@@ -13,6 +13,7 @@
     "./image-upload/constants": "./src/image-upload/constants.ts",
     "./car/create": "./src/car/create-car.dto.ts",
     "./car/output-command": "./src/car/output-command.dto.ts",
+    "./car/fueling-command": "./src/car/fueling-command.dto.ts",
 
     "./driver/create": "./src/driver/create-driver.dto.ts",
     "./company-user/create": "./src/company-user/create-company-user.dto.ts",

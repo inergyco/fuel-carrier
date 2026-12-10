@@ -3,6 +3,7 @@ import type { Car } from "@fuel-carrier/shared-types";
 import type { UpdateCarPricingDto } from "@fuel-carrier/shared-validation/car/pricing";
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
+  CarFuelingToggle,
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
@@ -102,6 +103,11 @@ export function CarDetailHeader({
                 licensePlate={car.licensePlate}
                 presentation="menu"
               />
+              <CarFuelingToggle
+                carId={car.id}
+                licensePlate={car.licensePlate}
+                presentation="menu"
+              />
               <ContextMenuItem
                 icon={
                   <KeyRound
@@ -118,7 +124,10 @@ export function CarDetailHeader({
           ) : null}
           <Link
             to="/panel/cars/$carId/telemetry"
-            params={{ carId: car.id }}
+            params={(current) => ({
+              ...current,
+              carId: car.id,
+            })}
             role="menuitem"
             tabIndex={-1}
             className={contextMenuItemClassName()}
@@ -134,7 +143,10 @@ export function CarDetailHeader({
           </Link>
           <Link
             to="/panel/cars/$carId/fuel-movements"
-            params={{ carId: car.id }}
+            params={(current) => ({
+              ...current,
+              carId: car.id,
+            })}
             role="menuitem"
             tabIndex={-1}
             className={contextMenuItemClassName()}

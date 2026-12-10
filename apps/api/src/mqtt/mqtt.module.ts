@@ -4,6 +4,7 @@ import { CarsReaderModule } from '../cars/cars-reader.module';
 import { MqttBrokerService } from './mqtt-broker.service';
 import { MqttCredentialsService } from './mqtt-credentials.service';
 import { MqttFuelConfigCommandService } from './mqtt-fuel-config-command.service';
+import { MqttFuelingCommandService } from './mqtt-fueling-command.service';
 import { MqttOutputCommandService } from './mqtt-output-command.service';
 import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
 
@@ -14,12 +15,14 @@ import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
     MqttCredentialsService,
     MqttOutputCommandService,
     MqttFuelConfigCommandService,
+    MqttFuelingCommandService,
     MqttTelemetrySubscriber,
   ],
   exports: [
     MqttCredentialsService,
     MqttOutputCommandService,
     MqttFuelConfigCommandService,
+    MqttFuelingCommandService,
   ],
 })
 export class MqttModule {}

@@ -192,6 +192,64 @@ type RootTranslation = {
 			 */
 			failed: string
 		}
+		carFueling: {
+			/**
+			 * O​n
+			 */
+			active: string
+			/**
+			 * O​f​f
+			 */
+			inactive: string
+			/**
+			 * T​u​r​n​ ​f​u​e​l​i​n​g​ ​o​n
+			 */
+			enable: string
+			/**
+			 * T​u​r​n​ ​f​u​e​l​i​n​g​ ​o​f​f
+			 */
+			disable: string
+			/**
+			 * T​u​r​n​i​n​g​ ​f​u​e​l​i​n​g​ ​o​n​…
+			 */
+			enabling: string
+			/**
+			 * T​u​r​n​i​n​g​ ​f​u​e​l​i​n​g​ ​o​f​f​…
+			 */
+			disabling: string
+			/**
+			 * T​u​r​n​ ​f​u​e​l​i​n​g​ ​o​n​?
+			 */
+			enableConfirmTitle: string
+			/**
+			 * T​u​r​n​ ​t​h​e​ ​f​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​o​n​ ​f​o​r​ ​t​h​i​s​ ​t​r​u​c​k​?
+			 */
+			enableConfirmDescription: string
+			/**
+			 * T​u​r​n​ ​f​u​e​l​i​n​g​ ​o​f​f​?
+			 */
+			disableConfirmTitle: string
+			/**
+			 * T​u​r​n​ ​t​h​e​ ​f​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​o​f​f​ ​f​o​r​ ​t​h​i​s​ ​t​r​u​c​k​?
+			 */
+			disableConfirmDescription: string
+			/**
+			 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​n​.
+			 */
+			enabledToast: string
+			/**
+			 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​f​f​.
+			 */
+			disabledToast: string
+			/**
+			 * F​i​r​m​w​a​r​e​ ​c​o​m​p​a​n​y​/​d​e​v​i​c​e​ ​I​D​s​ ​a​r​e​ ​n​o​t​ ​s​e​t​ ​—​ ​a​d​d​ ​t​h​e​m​ ​o​n​ ​t​h​e​ ​v​e​h​i​c​l​e​,​ ​o​r​ ​w​a​i​t​ ​f​o​r​ ​t​e​l​e​m​e​t​r​y​.
+			 */
+			firmwareIdentityRequired: string
+			/**
+			 * C​o​u​l​d​ ​n​o​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​f​u​e​l​i​n​g​ ​s​y​s​t​e​m​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			failed: string
+		}
 		carTelemetry: {
 			/**
 			 * T​e​l​e​m​e​t​r​y​ ​r​e​c​o​r​d​s
@@ -2486,6 +2544,14 @@ type RootTranslation = {
 					 */
 					carOutputDisabled: string
 					/**
+					 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​n
+					 */
+					carFuelingEnabled: string
+					/**
+					 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​f​f
+					 */
+					carFuelingDisabled: string
+					/**
 					 * F​u​e​l​ ​p​r​i​c​e​ ​s​e​n​t​ ​t​o​ ​t​r​u​c​k
 					 */
 					carFuelConfigSent: string
@@ -4308,6 +4374,14 @@ type RootTranslation = {
 				 */
 				carOutputDisabled: string
 				/**
+				 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​n
+				 */
+				carFuelingEnabled: string
+				/**
+				 * F​u​e​l​i​n​g​ ​s​y​s​t​e​m​ ​t​u​r​n​e​d​ ​o​f​f
+				 */
+				carFuelingDisabled: string
+				/**
 				 * F​u​e​l​ ​p​r​i​c​e​ ​s​e​n​t​ ​t​o​ ​t​r​u​c​k
 				 */
 				carFuelConfigSent: string
@@ -4601,6 +4675,64 @@ export type TranslationFunctions = {
 			firmwareIdentityRequired: () => LocalizedString
 			/**
 			 * Could not update truck outputs. Please try again.
+			 */
+			failed: () => LocalizedString
+		}
+		carFueling: {
+			/**
+			 * On
+			 */
+			active: () => LocalizedString
+			/**
+			 * Off
+			 */
+			inactive: () => LocalizedString
+			/**
+			 * Turn fueling on
+			 */
+			enable: () => LocalizedString
+			/**
+			 * Turn fueling off
+			 */
+			disable: () => LocalizedString
+			/**
+			 * Turning fueling on…
+			 */
+			enabling: () => LocalizedString
+			/**
+			 * Turning fueling off…
+			 */
+			disabling: () => LocalizedString
+			/**
+			 * Turn fueling on?
+			 */
+			enableConfirmTitle: () => LocalizedString
+			/**
+			 * Turn the fueling system on for this truck?
+			 */
+			enableConfirmDescription: () => LocalizedString
+			/**
+			 * Turn fueling off?
+			 */
+			disableConfirmTitle: () => LocalizedString
+			/**
+			 * Turn the fueling system off for this truck?
+			 */
+			disableConfirmDescription: () => LocalizedString
+			/**
+			 * Fueling system turned on.
+			 */
+			enabledToast: () => LocalizedString
+			/**
+			 * Fueling system turned off.
+			 */
+			disabledToast: () => LocalizedString
+			/**
+			 * Firmware company/device IDs are not set — add them on the vehicle, or wait for telemetry.
+			 */
+			firmwareIdentityRequired: () => LocalizedString
+			/**
+			 * Could not update the fueling system. Please try again.
 			 */
 			failed: () => LocalizedString
 		}
@@ -6824,6 +6956,14 @@ export type TranslationFunctions = {
 					 */
 					carOutputDisabled: () => LocalizedString
 					/**
+					 * Fueling system turned on
+					 */
+					carFuelingEnabled: () => LocalizedString
+					/**
+					 * Fueling system turned off
+					 */
+					carFuelingDisabled: () => LocalizedString
+					/**
 					 * Fuel price sent to truck
 					 */
 					carFuelConfigSent: () => LocalizedString
@@ -8614,6 +8754,14 @@ export type TranslationFunctions = {
 				 * Truck outputs disabled
 				 */
 				carOutputDisabled: () => LocalizedString
+				/**
+				 * Fueling system turned on
+				 */
+				carFuelingEnabled: () => LocalizedString
+				/**
+				 * Fueling system turned off
+				 */
+				carFuelingDisabled: () => LocalizedString
 				/**
 				 * Fuel price sent to truck
 				 */

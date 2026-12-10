@@ -54,6 +54,11 @@ export function buildMqttFuelConfigCommandTopic(carId: string): string {
   return `command/${carId}/fuel-config`;
 }
 
+/** Exact topic for fueling-system enable/disable commands (GPIO22). */
+export function buildMqttFuelingCommandTopic(carId: string): string {
+  return `command/${carId}/fueling`;
+}
+
 /** Topic pattern the device may subscribe to for remote commands. */
 export function buildMqttCommandSubscribeTopic(carId: string): string {
   return `command/${carId}/#`;
@@ -62,4 +67,9 @@ export function buildMqttCommandSubscribeTopic(carId: string): string {
 /** Exact topic the device publishes GPIO command results to. */
 export function buildMqttOutputAckTopic(carId: string): string {
   return `telemetry/${carId}/output-ack`;
+}
+
+/** Exact topic the device publishes fueling-system command results to. */
+export function buildMqttFuelingAckTopic(carId: string): string {
+  return `telemetry/${carId}/fueling-ack`;
 }
