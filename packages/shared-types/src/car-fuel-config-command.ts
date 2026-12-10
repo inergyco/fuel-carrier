@@ -1,7 +1,7 @@
 /** SDD §19 `setFuelConfig` command sent to a truck. */
 
 export const CarFuelConfigActions = {
-  SET: 'setFuelConfig',
+  SET: "setFuelConfig",
 } as const;
 
 export type CarFuelConfigAction =
@@ -12,11 +12,11 @@ export type CarFuelConfigAction =
  * `fuelConfig`. The panel localizes these.
  */
 export const CarFuelConfigFieldErrors = {
-  INCOMPLETE: 'incomplete',
-  PRICE_RANGE: 'price-range',
-  WAGE_RANGE: 'wage-range',
-  THRESHOLD_RANGE: 'threshold-range',
-  THRESHOLD_ORDER: 'threshold-order',
+  INCOMPLETE: "incomplete",
+  PRICE_RANGE: "price-range",
+  WAGE_RANGE: "wage-range",
+  THRESHOLD_RANGE: "threshold-range",
+  THRESHOLD_ORDER: "threshold-order",
 } as const;
 
 export type CarFuelConfigFieldError =
@@ -24,7 +24,7 @@ export type CarFuelConfigFieldError =
 
 /** Wage and liter thresholds are integers in this range (SDD §7 / §19). */
 export const CAR_FUEL_CONFIG_INT_MIN = 1;
-export const CAR_FUEL_CONFIG_INT_MAX = 10_000;
+export const CAR_FUEL_CONFIG_INT_MAX = 40_000;
 
 /** `pricePerLiter` must be greater than 0 and at most this value. */
 export const CAR_FUEL_CONFIG_PRICE_MAX = 1_000_000;
