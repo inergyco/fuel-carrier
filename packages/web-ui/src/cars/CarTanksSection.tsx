@@ -66,7 +66,7 @@ export function CarTanksSection({
       capacity={capacity}
       filled={filled}
       unitLabel={unitLabel}
-      className="border-primary/10 bg-linear-to-b from-primary/8 via-base-200/50 to-base-200/20 shadow-[0_0_40px_-18px] shadow-primary/40"
+      className="border-primary/10 bg-linear-to-b from-primary/8 via-panel-wash-muted/50 to-panel-wash-muted/20 shadow-[0_0_40px_-18px] shadow-primary/40"
       leading={
         <MetricColumn>
           <MetricCell

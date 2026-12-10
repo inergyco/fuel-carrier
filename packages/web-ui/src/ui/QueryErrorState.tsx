@@ -24,7 +24,7 @@ export function QueryErrorState({ onRetry, labels }: QueryErrorStateProps) {
       <Button
         type="button"
         variant="ghost"
-        className="h-11 w-full border border-base-content/12 bg-base-100/50 sm:w-auto sm:px-4"
+        className="h-11 w-full border border-base-content/12 bg-panel-wash/50 sm:w-auto sm:px-4"
         onClick={onRetry}
       >
         {labels.retry}

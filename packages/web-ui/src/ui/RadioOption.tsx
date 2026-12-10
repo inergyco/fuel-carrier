@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, Ref } from 'react'
 import { cn } from '../utils'
 
 const radioOptionClassName =
-  'flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-base-content/10 bg-base-200/40 p-3 transition-all has-checked:border-primary/30 has-checked:bg-primary/5'
+  'flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-base-content/10 bg-panel-wash-muted/40 p-3 transition-all has-checked:border-primary/30 has-checked:bg-primary/5'
 
 interface RadioOptionProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {

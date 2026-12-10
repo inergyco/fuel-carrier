@@ -59,7 +59,7 @@ export function CompanyBrandLogo({
       <span
         aria-hidden
         className={cn(
-          'absolute inset-0 min-w-8 rounded-md border border-base-content/10 bg-base-100/80',
+          'absolute inset-0 min-w-8 rounded-md border border-base-content/10 bg-panel-wash/80',
           status === 'loading'
             ? 'animate-pulse'
             : 'opacity-0 transition-opacity duration-200',

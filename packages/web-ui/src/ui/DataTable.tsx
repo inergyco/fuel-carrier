@@ -27,7 +27,7 @@ interface DataTableSectionProps {
 
 export function DataTableHead({ children, className }: DataTableSectionProps) {
   return (
-    <thead className={cn('bg-base-200/75', className)}>
+    <thead className={cn('bg-panel-wash-muted/75', className)}>
       {children}
     </thead>
   )
@@ -59,7 +59,7 @@ export function DataTableRow({ children, className }: DataTableRowProps) {
   return (
     <tr
       className={cn(
-        'border-b border-base-content/10 transition-colors last:border-b-0 odd:bg-base-100/25 even:bg-base-200/40 hover:bg-primary/8',
+        'border-b border-base-content/10 transition-colors last:border-b-0 odd:bg-panel-wash/25 even:bg-panel-wash-muted/40 hover:bg-primary/8',
         className,
       )}
     >
@@ -120,7 +120,7 @@ export function dataTableDeleteActionClassName(...inputs: ClassValue[]) {
 
 export function dataTableViewActionClassName(...inputs: ClassValue[]) {
   return cn(
-    'btn btn-ghost btn-sm inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center border border-base-content/12 bg-base-100/45 p-0 normal-case tracking-normal transition-all hover:border-base-content/20 hover:bg-base-100/65',
+    'btn btn-ghost btn-sm inline-flex size-11 min-h-11 min-w-11 shrink-0 items-center justify-center border border-base-content/12 bg-panel-wash/45 p-0 normal-case tracking-normal transition-all hover:border-base-content/20 hover:bg-panel-wash/65',
     ...inputs,
   )
 }

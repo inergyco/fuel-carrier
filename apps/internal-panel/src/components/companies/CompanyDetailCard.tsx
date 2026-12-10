@@ -106,7 +106,7 @@ function DetailField({
       </span>
       <div
         className={cn(
-          'w-full rounded-lg border border-base-content/10 bg-base-100/60 px-3 py-2 text-sm tracking-wide wrap-break-word',
+          'w-full rounded-lg border border-base-content/10 bg-(--panel-field) px-3 py-2 text-sm tracking-wide wrap-break-word',
           multiline
             ? 'min-h-24 whitespace-pre-wrap'
             : 'min-h-10',

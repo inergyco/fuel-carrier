@@ -88,7 +88,7 @@ export function Pagination({
                 aria-label={labels.perPage()}
                 className={cn(
                   "h-8 min-h-8 w-16 appearance-none rounded-lg border pe-7 ps-2 text-center text-xs tracking-wide",
-                  "border-base-content/10 bg-base-200/30 text-base-content backdrop-blur-sm",
+                  "border-base-content/10 bg-(--panel-field) text-base-content backdrop-blur-sm",
                   "focus:outline-none focus:ring-1 focus:ring-primary/40",
                 )}
               >
@@ -119,7 +119,7 @@ export function Pagination({
             aria-label={labels.previous()}
             disabled={!canGoPrevious}
             onClick={handlePrevious}
-            className="border border-base-content/8 bg-base-200/30 backdrop-blur-sm disabled:opacity-40"
+            className="border border-base-content/8 bg-panel-wash-muted/30 backdrop-blur-sm disabled:opacity-40"
           >
             <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
@@ -129,7 +129,7 @@ export function Pagination({
             aria-label={labels.next()}
             disabled={!canGoNext}
             onClick={handleNext}
-            className="border border-base-content/8 bg-base-200/30 backdrop-blur-sm disabled:opacity-40"
+            className="border border-base-content/8 bg-panel-wash-muted/30 backdrop-blur-sm disabled:opacity-40"
           >
             <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>

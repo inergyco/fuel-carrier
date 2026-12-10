@@ -68,7 +68,7 @@ export function TrajectoryFormCard({
               type="button"
               variant="ghost"
               onClick={onBackToLiveMap}
-              className="h-11 min-h-11 w-full shrink-0 rounded-lg border border-base-content/10 bg-base-100/40 px-3 sm:w-auto"
+              className="h-11 min-h-11 w-full shrink-0 rounded-lg border border-base-content/10 bg-panel-wash/40 px-3 sm:w-auto"
             >
               {labels.backToLiveMap()}
             </Button>

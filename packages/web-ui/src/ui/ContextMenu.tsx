@@ -19,7 +19,7 @@ export type ContextMenuTone = "default" | "primary" | "danger" | "success";
 
 const contextMenuToneClassName: Record<ContextMenuTone, string> = {
   default:
-    "border border-base-content/12 bg-base-100/45 text-base-content/80 hover:bg-base-content/5",
+    "border border-base-content/12 bg-panel-wash/45 text-base-content/80 hover:bg-base-content/5",
   primary: "bg-primary text-primary-content hover:bg-primary/90",
   danger: "border border-error/25 bg-error/10 text-error hover:bg-error/15",
   success:
@@ -194,7 +194,7 @@ export function ContextMenu({
           onClick={handleMenuClick}
           onKeyDown={handleMenuKeyDown}
           className={cn(
-            "absolute end-0 z-30 mt-2 w-fit flex-col gap-1.5 overflow-y-auto rounded-2xl border border-base-content/8 bg-base-100/95 p-1.5 shadow-lg backdrop-blur-xl",
+            "absolute end-0 z-30 mt-2 w-fit flex-col gap-1.5 overflow-y-auto rounded-2xl border border-base-content/8 bg-panel-overlay/95 p-1.5 shadow-lg backdrop-blur-xl",
             "max-h-[min(24rem,calc(100svh-6rem))]",
             open ? "flex" : "hidden",
             panelClassName,

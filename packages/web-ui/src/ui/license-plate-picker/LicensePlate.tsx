@@ -49,7 +49,7 @@ export function LicensePlate({
       dir="ltr"
       title={value}
       className={cn(
-        'inline-flex max-w-full items-center overflow-hidden rounded border border-base-content/10 bg-base-100/60 text-base-content',
+        'inline-flex max-w-full items-center overflow-hidden rounded border border-base-content/10 bg-(--panel-overlay) text-base-content',
         sizeClass.shell,
         className,
       )}

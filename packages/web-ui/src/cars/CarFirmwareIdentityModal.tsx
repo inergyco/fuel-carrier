@@ -87,7 +87,7 @@ export function CarFirmwareIdentityModal({
             <Button
               type="button"
               variant="ghost"
-              className="h-11 min-h-11 w-full border border-base-content/8 bg-base-100/40 sm:w-auto sm:px-4"
+              className="h-11 min-h-11 w-full border border-base-content/8 bg-panel-wash/40 sm:w-auto sm:px-4"
               onClick={onEdit}
             >
               {labels.edit()}

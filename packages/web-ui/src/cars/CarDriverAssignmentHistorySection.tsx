@@ -87,7 +87,7 @@ export function CarDriverAssignmentHistorySection({
                     )}
                   />
 
-                  <div className="min-w-0 flex-1 rounded-xl border border-base-content/6 bg-base-100/20 p-4 sm:p-5">
+                  <div className="min-w-0 flex-1 rounded-xl border border-base-content/6 bg-panel-wash/20 p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <Avatar
                         src={item.driver?.imageUrl}

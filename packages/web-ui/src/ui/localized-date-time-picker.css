@@ -16,7 +16,7 @@
   border-radius: 0.5rem;
   border: 1px solid
     color-mix(in oklab, var(--color-base-content) 10%, transparent);
-  background: color-mix(in oklab, var(--color-base-100) 60%, transparent);
+  background: var(--panel-field);
   padding-inline: 0.75rem;
   color: var(--color-base-content);
   font-size: 0.875rem;
@@ -47,7 +47,7 @@
   border-radius: 1rem;
   border: 1px solid
     color-mix(in oklab, var(--color-base-content) 10%, transparent);
-  background: color-mix(in oklab, var(--color-base-200) 70%, transparent);
+  background: color-mix(in oklab, var(--panel-wash-muted) 70%, transparent);
   color: var(--color-base-content);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
   backdrop-filter: blur(24px);

@@ -72,12 +72,14 @@ export function PanelShell({
       <div
         className={cn(
           "drawer-content flex min-h-svh flex-col",
-          background ? "bg-transparent" : "bg-base-100",
+          background
+            ? "bg-transparent"
+            : "bg-(--panel-bg,var(--color-base-100))",
         )}
       >
         <header
           className={cn(
-            "sticky top-0 z-20 flex shrink-0 items-center gap-x-3 gap-y-2 border-b border-base-content/8 bg-base-100/70 px-4 backdrop-blur-xl lg:px-6",
+            "sticky top-0 z-20 flex shrink-0 items-center gap-x-3 gap-y-2 border-b border-base-content/8 bg-(--panel-appbar,color-mix(in_oklab,var(--color-base-100)_70%,transparent)) px-4 backdrop-blur-xl lg:px-6",
             appBarActions && "flex-wrap",
             appBarSubtitle || appBarActions ? "min-h-14 py-2" : "h-14",
           )}
@@ -135,7 +137,7 @@ export function PanelShell({
               "relative z-10 min-h-0 flex-1",
               fullWidthMain
                 ? "flex flex-col overflow-hidden"
-                : "container mx-auto flex w-full flex-col overflow-y-auto p-4 md:p-6 lg:p-8",
+                : "container mx-auto flex flex-col overflow-y-auto p-4 md:p-6 lg:p-8",
               mainClassName,
             )}
           >
@@ -157,14 +159,14 @@ export function PanelShell({
             "flex h-full w-72 flex-col ltr:border-r rtl:border-l",
             // Themes may set --panel-sidebar (e.g. external navy). Fallback = base-200.
             "border-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_12%,transparent)]",
-            "bg-[var(--panel-sidebar,var(--color-base-200))]",
-            "text-[var(--panel-sidebar-content,var(--color-base-content))]",
+            "bg-(--panel-sidebar,var(--color-base-200))",
+            "text-(--panel-sidebar-content,var(--color-base-content))",
           )}
         >
           <div aria-hidden className={shellGridClassName} />
 
           <div className={sidebarHeaderClassName}>
-            <div className="flex h-12 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-primary))_25%,transparent)] bg-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-primary))_12%,transparent)] px-2 text-[var(--panel-sidebar-content,var(--color-primary))] [&_img]:h-10 [&_img]:w-auto [&_img]:max-w-[7rem] [&_img]:object-contain [&_svg]:size-7">
+            <div className="flex h-12 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-primary))_25%,transparent)] bg-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-primary))_12%,transparent)] px-2 text-(--panel-sidebar-content,var(--color-primary)) [&_img]:h-10 [&_img]:w-auto [&_img]:max-w-[7rem] [&_img]:object-contain [&_svg]:size-7">
               {brandIcon}
             </div>
             <div className="min-w-0">
@@ -200,7 +202,7 @@ export function PanelShell({
                     "group flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all",
                     "text-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_75%,transparent)]",
                     "hover:bg-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_8%,transparent)]",
-                    "hover:text-[var(--panel-sidebar-content,var(--color-base-content))]",
+                    "hover:text-(--panel-sidebar-content,var(--color-base-content))",
                   )}
                   activeProps={{
                     className: cn(
@@ -222,7 +224,7 @@ export function PanelShell({
                       "bg-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-100))_10%,transparent)]",
                       "text-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_85%,transparent)]",
                       "group-hover:border-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_22%,transparent)]",
-                      "group-hover:text-[var(--panel-sidebar-content,var(--color-base-content))]",
+                      "group-hover:text-(--panel-sidebar-content,var(--color-base-content))",
                     )}
                   >
                     {item.icon}
@@ -238,7 +240,7 @@ export function PanelShell({
               className={cn(
                 "relative border-t p-3",
                 "border-[color-mix(in_oklab,var(--panel-sidebar-content,var(--color-base-content))_12%,transparent)]",
-                "bg-[var(--panel-sidebar,var(--color-base-200))]",
+                "bg-(--panel-sidebar,var(--color-base-200))",
               )}
             >
               {footer}

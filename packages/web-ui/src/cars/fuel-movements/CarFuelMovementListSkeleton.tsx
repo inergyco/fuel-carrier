@@ -32,7 +32,7 @@ export function CarFuelMovementListSkeleton({
           return (
             <li
               key={index}
-              className="rounded-2xl border border-base-content/8 bg-base-100/20 p-4"
+              className="rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-5 w-40" />

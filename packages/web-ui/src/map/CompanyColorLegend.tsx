@@ -71,7 +71,7 @@ export function CompanyColorLegend({
                   )}
                 >
                   <span
-                    className="size-2.5 shrink-0 rounded-full ring-2 ring-base-100"
+                    className="size-2.5 shrink-0 rounded-full ring-2 ring-panel-overlay"
                     style={{ backgroundColor: item.color }}
                     aria-hidden
                   />

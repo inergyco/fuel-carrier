@@ -72,11 +72,22 @@
 }
 
 /*
-  Card surfaces + fuel-level bands.
-  Cards: pure white on light; elevated teal slate on dark.
+  Page canvas is separate from DaisyUI base colors.
+  Light: neutral gray canvas, with a slightly lighter app bar.
+  Fields, washes, and controls use that gray instead of the teal base scale.
+  Cards and overlays stay white via --panel-card.
+  Dark canvas and app bar stay on base-100 (those tokens fall back there).
 */
 [data-theme="internal-light"] {
+  --panel-bg: oklch(94.5% 0.003 260);
+  --panel-field: var(--panel-bg);
+  --panel-wash: var(--panel-bg);
+  --panel-wash-muted: var(--panel-bg);
+  --panel-control: var(--panel-bg);
+  /* Slightly lifted gray so the bar sits on the canvas, not on base-100. */
+  --panel-appbar: color-mix(in oklab, var(--panel-bg) 72%, white);
   --panel-card: oklch(100% 0 0);
+  --panel-overlay: var(--panel-card);
   --fuel-level-high: oklch(42% 0.14 145);
   --fuel-level-mid-high: oklch(42% 0.13 255);
   --fuel-level-mid-low: oklch(55% 0.15 55);
@@ -93,4 +104,8 @@
 
 @theme {
   --color-panel-card: var(--panel-card);
+  --color-panel-wash: var(--panel-wash);
+  --color-panel-wash-muted: var(--panel-wash-muted);
+  --color-panel-overlay: var(--panel-overlay);
+  --color-panel-control: var(--panel-control);
 }

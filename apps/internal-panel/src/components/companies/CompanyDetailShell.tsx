@@ -42,7 +42,7 @@ export function CompanyDetailShell({
         <Button
           type="button"
           variant="ghost"
-          className="h-10 border border-base-content/8 bg-base-100/40 px-4"
+          className="h-10 border border-base-content/8 bg-panel-wash/40 px-4"
           onClick={handleBackToList}
         >
           {LL.internalPanel.companies.backToList()}

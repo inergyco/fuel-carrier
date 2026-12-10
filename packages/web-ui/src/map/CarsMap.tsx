@@ -54,7 +54,7 @@ export function CarsMap(props: CarsMapProps) {
     <MapContainer
       center={IRAN_CENTER}
       zoom={DEFAULT_ZOOM}
-      className="h-full w-full bg-base-300"
+      className="h-full w-full bg-(--panel-control)"
       dragging
       touchZoom
       scrollWheelZoom={false}
@@ -123,7 +123,7 @@ function CarsMapLayers({
                 <LicensePlate
                   value={marker.licensePlate}
                   size="sm"
-                  className="max-w-none bg-base-100"
+                  className="max-w-none bg-(--panel-overlay)"
                 />
               ) : null
             }

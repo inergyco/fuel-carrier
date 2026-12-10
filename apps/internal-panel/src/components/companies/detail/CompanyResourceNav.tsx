@@ -16,7 +16,7 @@ interface CompanyResourceNavProps {
 }
 
 const navLinkClassName =
-  'flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-base-content/12 bg-base-100/40 px-3 py-2 text-sm font-medium transition-all text-base-content/75 hover:border-base-content/20 hover:bg-base-100/55 hover:text-base-content sm:px-4'
+  'flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-base-content/12 bg-panel-wash/40 px-3 py-2 text-sm font-medium transition-all text-base-content/75 hover:border-base-content/20 hover:bg-panel-wash/55 hover:text-base-content sm:px-4'
 
 const activeNavLinkClassName =
   'border-primary/20 bg-primary/10 text-primary shadow-[0_0_24px_-8px] shadow-primary/30'

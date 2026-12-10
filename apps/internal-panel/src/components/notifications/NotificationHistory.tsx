@@ -125,7 +125,7 @@ export function NotificationHistory({
               return (
                 <li
                   key={item.id}
-                  className="rounded-xl border border-base-content/8 bg-base-200/30 p-4"
+                  className="rounded-xl border border-base-content/8 bg-panel-wash-muted/30 p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -216,7 +216,7 @@ function NotificationHistorySkeleton({
         return (
           <li
             key={index}
-            className="rounded-xl border border-base-content/8 bg-base-200/30 p-4"
+            className="rounded-xl border border-base-content/8 bg-panel-wash-muted/30 p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <Skeleton className="h-4 w-2/5" />

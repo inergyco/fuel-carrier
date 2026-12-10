@@ -35,7 +35,7 @@ export function TrajectoryPathLayer({
         center={[start.latitude, start.longitude]}
         radius={7}
         pathOptions={{
-          color: 'var(--color-base-100)',
+          color: 'var(--panel-overlay)',
           weight: 2,
           fillColor: 'var(--color-primary)',
           fillOpacity: 1,
@@ -45,7 +45,7 @@ export function TrajectoryPathLayer({
         center={[end.latitude, end.longitude]}
         radius={8}
         pathOptions={{
-          color: 'var(--color-base-100)',
+          color: 'var(--panel-overlay)',
           weight: 2,
           fillColor: 'var(--color-secondary, var(--color-primary))',
           fillOpacity: 1,

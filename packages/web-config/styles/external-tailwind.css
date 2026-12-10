@@ -99,4 +99,8 @@
 
 @theme {
   --color-panel-card: var(--panel-card);
+  --color-panel-wash: var(--panel-wash);
+  --color-panel-wash-muted: var(--panel-wash-muted);
+  --color-panel-overlay: var(--panel-overlay);
+  --color-panel-control: var(--panel-control);
 }

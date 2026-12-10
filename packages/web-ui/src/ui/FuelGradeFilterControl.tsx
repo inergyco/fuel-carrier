@@ -49,7 +49,7 @@ export function FuelGradeFilterControl({
             className={cn(
               'h-11 min-h-11 w-full px-3 normal-case tracking-normal sm:w-auto sm:px-4',
               !isActive &&
-                'border border-base-content/12 bg-base-100/45 text-base-content/70',
+                'border border-base-content/12 bg-panel-wash/45 text-base-content/70',
             )}
             aria-pressed={isActive}
             onClick={function handleFuelGradeClick() {

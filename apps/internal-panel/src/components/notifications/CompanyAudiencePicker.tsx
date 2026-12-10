@@ -101,7 +101,7 @@ export function CompanyAudiencePicker({
       <FieldsetLegend description={copy.companiesHint()}>
         {copy.companiesLabel()}
       </FieldsetLegend>
-      <div className="overflow-hidden rounded-xl border border-base-content/8 bg-base-200/30">
+      <div className="overflow-hidden rounded-xl border border-base-content/8 bg-panel-wash-muted/30">
         <div className="flex flex-col gap-3 border-b border-base-content/8 p-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <Input

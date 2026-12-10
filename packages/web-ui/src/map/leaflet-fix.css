@@ -8,7 +8,7 @@
 .leaflet-container {
   font: inherit;
   z-index: 0;
-  background: var(--color-base-300);
+  background: var(--panel-control);
   /* Default: let the page scroll under a one-finger drag on phones. */
   touch-action: pan-y !important;
 }
@@ -28,7 +28,7 @@
   position: relative;
   display: block;
   border-radius: 9999px;
-  border: 2px solid var(--color-base-100);
+  border: 2px solid var(--panel-overlay);
   transition:
     opacity 180ms ease,
     filter 180ms ease,
@@ -46,7 +46,7 @@
   background: color-mix(
     in oklab,
     var(--color-base-content) 58%,
-    var(--color-base-100)
+    var(--panel-overlay)
   ) !important;
   filter: none;
   opacity: 1;
@@ -156,7 +156,7 @@
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: color-mix(in oklab, var(--color-base-200) 92%, transparent);
+  background: color-mix(in oklab, var(--panel-wash-muted) 92%, transparent);
   color: var(--color-base-content);
   border: 1px solid
     color-mix(in oklab, var(--color-base-content) 8%, transparent);
@@ -198,7 +198,7 @@ html[dir="rtl"] .leaflet-popup-content {
 .leaflet-control-attribution {
   background: color-mix(
     in oklab,
-    var(--color-base-200) 75%,
+    var(--panel-wash-muted) 75%,
     transparent
   ) !important;
   color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
@@ -310,5 +310,5 @@ html[dir="rtl"] .leaflet-popup-content {
 
 section.fuel-carrier-map-stage:fullscreen {
   border-radius: 0;
-  background: var(--color-base-300);
+  background: var(--panel-control);
 }

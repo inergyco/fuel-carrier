@@ -50,7 +50,7 @@ export function Avatar({
   const face = (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-base-content/10 bg-base-100/60 text-base-content/40',
+        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-base-content/10 bg-panel-wash/60 text-base-content/40',
         avatarSizeClassName[size],
         canPreview && 'transition-opacity hover:opacity-90',
         className,

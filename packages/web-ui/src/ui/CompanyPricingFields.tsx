@@ -64,7 +64,7 @@ export function CompanyPricingFields({
 
   function renderGroup(title: string, children: ReactNode) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-base-content/8 bg-base-100/30 p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-base-content/8 bg-panel-wash/30 p-4">
         <p className="text-xs font-bold tracking-widest text-base-content/40 uppercase">
           {title}
         </p>

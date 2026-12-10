@@ -30,7 +30,7 @@ type ResistanceReading = {
 export function ResistancePanel({ labels, resistance }: ResistancePanelProps) {
   if (resistance == null) {
     return (
-      <div className="flex min-h-16 items-center justify-center rounded-lg border border-base-content/8 bg-base-100/30 px-3 py-3 text-center text-sm text-base-content/65">
+      <div className="flex min-h-16 items-center justify-center rounded-lg border border-base-content/8 bg-panel-wash/30 px-3 py-3 text-center text-sm text-base-content/65">
         {labels.resistanceUnknown()}
       </div>
     )

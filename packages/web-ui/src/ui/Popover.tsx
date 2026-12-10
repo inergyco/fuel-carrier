@@ -56,7 +56,7 @@ export function Popover({
           role="dialog"
           aria-label={label}
           className={cn(
-            'absolute end-0 z-30 mt-2 flex max-h-[min(28rem,calc(100svh-5rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-base-content/8 bg-base-100/95 shadow-lg backdrop-blur-xl',
+            'absolute end-0 z-30 mt-2 flex max-h-[min(28rem,calc(100svh-5rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-base-content/8 bg-panel-overlay/95 shadow-lg backdrop-blur-xl',
             className,
           )}
         >

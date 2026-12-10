@@ -33,7 +33,7 @@ export function CarDetailPageSkeleton({
 
 function TruckDiagramSkeleton() {
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-primary/10 bg-linear-to-b from-primary/8 via-base-200/50 to-base-200/20 p-2 shadow-[0_0_40px_-18px] shadow-primary/40 sm:p-4 md:p-5">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-primary/10 bg-linear-to-b from-primary/8 via-panel-wash-muted/50 to-panel-wash-muted/20 p-2 shadow-[0_0_40px_-18px] shadow-primary/40 sm:p-4 md:p-5">
       <div className="relative flex flex-col gap-3 xl:grid xl:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)_minmax(0,11.5rem)] xl:items-center xl:gap-4">
         <div className="order-2 xl:order-none">
           <MetricColumnSkeleton />
@@ -154,7 +154,7 @@ function HistoryRowSkeleton() {
   return (
     <div className="flex gap-3 sm:gap-4">
       <Skeleton className="mt-5 size-3.5 shrink-0 rounded-full" />
-      <div className="min-w-0 flex-1 rounded-xl border border-base-content/6 bg-base-100/20 p-4 sm:p-5">
+      <div className="min-w-0 flex-1 rounded-xl border border-base-content/6 bg-panel-wash/20 p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <Skeleton className="size-9 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1">

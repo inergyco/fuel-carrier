@@ -56,7 +56,7 @@ export function CopyableCredentialField({
           type="button"
           variant="ghost"
           size="sm"
-          className="inline-flex size-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg border border-base-content/10 bg-base-100/60 p-0"
+          className="inline-flex size-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg border border-base-content/10 bg-(--panel-field) p-0"
           onClick={handleCopy}
           aria-label={LL.common.copy()}
         >

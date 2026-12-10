@@ -10,5 +10,6 @@
 
   html[data-theme='internal-light'] {
     color-scheme: light;
+    background-color: var(--panel-bg);
   }
 }

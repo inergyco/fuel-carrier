@@ -69,7 +69,7 @@ export function CarOverviewSection({
             </div>
           </div>
           <div className="flex items-center gap-3 px-4 py-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-base-content/8 bg-base-100/40 text-primary">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-base-content/8 bg-panel-wash/40 text-primary">
               <Fuel
                 className={iconSmClassName}
                 strokeWidth={ICON_STROKE_WIDTH}

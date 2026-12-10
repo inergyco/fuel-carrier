@@ -30,14 +30,14 @@ export function ImagePreviewModal({
         <Button
           type="button"
           variant="ghost"
-          className="h-11 min-h-11 w-full border border-base-content/8 bg-base-100/40 sm:w-auto sm:px-4"
+          className="h-11 min-h-11 w-full border border-base-content/8 bg-panel-wash/40 sm:w-auto sm:px-4"
           onClick={onClose}
         >
           {closeLabel}
         </Button>
       }
     >
-      <div className="flex max-h-[min(70svh,36rem)] items-center justify-center rounded-xl bg-base-300/30 p-2 sm:p-3">
+      <div className="flex max-h-[min(70svh,36rem)] items-center justify-center rounded-xl bg-panel-control/30 p-2 sm:p-3">
         <img
           src={src}
           alt={alt}

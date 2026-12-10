@@ -21,7 +21,7 @@ export function CarFuelMovementCards({ movements }: CarFuelMovementCardsProps) {
         return (
           <li
             key={movement.id}
-            className="rounded-2xl border border-base-content/8 bg-base-100/20 p-4"
+            className="rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium tracking-tight">

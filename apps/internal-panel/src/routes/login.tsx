@@ -90,13 +90,13 @@ function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-base-100 p-6">
+    <main className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-(--panel-bg,var(--color-base-100)) p-6">
       <LocaleControls />
 
       {/* Background grid */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(var(--bc)/0.04)_1px,transparent_1px),linear-gradient(to_bottom,oklch(var(--bc)/0.04)_1px,transparent_1px)] bg-[size:40px_40px]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(var(--bc)/0.04)_1px,transparent_1px),linear-gradient(to_bottom,oklch(var(--bc)/0.04)_1px,transparent_1px)] bg-size-[40px_40px]"
       />
 
       {/* Glow orb */}
@@ -112,12 +112,12 @@ function LoginPage() {
             href="https://www.inergy.ir"
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-auto mb-5 inline-flex rounded-lg transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/40"
+            className="mx-auto mb-5 inline-flex rounded-lg transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary/40"
           >
             <img
               src="/inergy-logo.png"
               alt="Inergy"
-              className="h-10 w-auto max-w-[11rem] object-contain sm:h-11"
+              className="h-10 w-auto max-w-44 object-contain sm:h-11"
             />
           </a>
           <h1 className="text-xl font-semibold tracking-tight">

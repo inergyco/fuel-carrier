@@ -103,7 +103,7 @@ export function TrajectoryMapView({
       ) : null}
 
       {isLoading ? (
-        <div className="flex h-full items-center justify-center bg-base-300/40 text-sm text-base-content/50">
+        <div className="flex h-full items-center justify-center bg-panel-control/40 text-sm text-base-content/50">
           {labels.loading()}
         </div>
       ) : (

@@ -1,4 +1,17 @@
 @layer base {
+  /*
+    Field fill. Themes can override --panel-field (internal light uses the
+    page canvas). Otherwise keep the translucent base surface.
+  */
+  :root {
+    --panel-field: color-mix(in oklab, var(--color-base-100) 60%, transparent);
+    /* Washes default to DaisyUI base colors. Internal light points them at the gray canvas. */
+    --panel-wash: var(--color-base-100);
+    --panel-wash-muted: var(--color-base-200);
+    --panel-overlay: var(--color-base-100);
+    --panel-control: var(--color-base-300);
+  }
+
   html[lang="fa"] {
     font-family: IRANSansX, ui-sans-serif, system-ui, sans-serif;
   }
@@ -25,7 +38,8 @@
   }
 
   select option {
-    @apply bg-base-100 text-base-content;
+    background-color: var(--panel-overlay);
+    color: var(--color-base-content);
   }
 
   /* Hide browser spinner controls on number fields (Chrome/Safari + Firefox). */
@@ -46,7 +60,7 @@
   */
   @supports (appearance: base-select) {
     select.select::picker(select) {
-      background-color: var(--color-base-100);
+      background-color: var(--panel-overlay);
       border-color: color-mix(
         in oklab,
         var(--color-base-content) 12%,

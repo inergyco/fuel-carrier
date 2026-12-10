@@ -52,7 +52,7 @@ export function FuelLevelLegend({
                   className={legendItemClassName(isSelected, hasFilter)}
                 >
                   <span
-                    className="size-2 shrink-0 rounded-full ring-1 ring-base-100"
+                    className="size-2 shrink-0 rounded-full ring-1 ring-panel-overlay"
                     style={{ backgroundColor: FUEL_LEVEL_COLORS[level] }}
                     aria-hidden
                   />
@@ -66,7 +66,7 @@ export function FuelLevelLegend({
           <li>
             <span className="inline-flex min-h-8 items-center gap-1.5 px-1.5 text-[11px] leading-none text-base-content/45">
               <span
-                className="fuel-carrier-offline-swatch size-2 shrink-0 rounded-full ring-2 ring-base-100"
+                className="fuel-carrier-offline-swatch size-2 shrink-0 rounded-full ring-2 ring-panel-overlay"
                 aria-hidden
               />
               <span className="whitespace-nowrap">
