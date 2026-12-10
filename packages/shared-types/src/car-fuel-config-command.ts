@@ -24,7 +24,7 @@ export type CarFuelConfigFieldError =
 
 /** Wage and liter thresholds are integers in this range (SDD §7 / §19). */
 export const CAR_FUEL_CONFIG_INT_MIN = 1;
-export const CAR_FUEL_CONFIG_INT_MAX = 40_000;
+export const CAR_FUEL_CONFIG_INT_MAX = 9_000;
 
 /** `pricePerLiter` must be greater than 0 and at most this value. */
 export const CAR_FUEL_CONFIG_PRICE_MAX = 1_000_000;
