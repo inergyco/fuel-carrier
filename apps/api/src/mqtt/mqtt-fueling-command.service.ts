@@ -18,11 +18,18 @@ import {
 import { CarsReader } from '../cars/cars-reader.service';
 import { createApiException } from '../common/exceptions/api.exception';
 import { TenantDbService } from '../database/tenant-db.service';
+import type { TenantTransaction } from '../database/tenant-db.types';
+import type { ApiTenantContext } from '../database/tenant-context.types';
 import { REDIS } from '../redis/redis.tokens';
 import {
   MqttAckCommandService,
+  pendingAckKey,
   TRUCK_TIMEOUT_MESSAGE,
 } from './mqtt-ack-command.service';
+import {
+  MqttPendingCommandKind,
+  MqttPendingCommandService,
+} from './mqtt-pending-command.service';
 import { MqttBrokerService } from './mqtt-broker.service';
 import {
   MQTT_FUELING_ACK_CHANNEL,
@@ -48,6 +55,7 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
     private readonly tenantDb: TenantDbService,
     private readonly carsReader: CarsReader,
     private readonly auditLogService: AuditLogService,
+    private readonly pendingCommands: MqttPendingCommandService,
     @Inject(REDIS) redis: Redis,
   ) {
     super(broker, redis, {
@@ -88,15 +96,32 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
 
     const payload = buildFuelingCommandPayload({ identity, action });
     const commandId = payload.command.commandId;
-    const topic = buildMqttFuelingCommandTopic(carId);
-    const body = JSON.stringify(payload);
 
-    const ackPromise = this.waitForAck({ carId, commandId });
+    await this.pendingCommands.save({
+      context,
+      carId,
+      companyId: car.companyId,
+      kind: MqttPendingCommandKind.FUELING,
+      commandId,
+      saved: { context, action },
+    });
+
+    const pending = this.waitForAck({ carId, commandId });
 
     try {
-      await this.broker.publish(topic, body, { qos: 2 });
+      await this.broker.publish(
+        buildMqttFuelingCommandTopic(carId),
+        JSON.stringify(payload),
+        { qos: 2 },
+      );
     } catch (error) {
-      this.cancelPending({ carId, commandId });
+      this._takePending(pendingAckKey(carId, commandId));
+      await this.pendingCommands.remove({
+        context,
+        carId,
+        kind: MqttPendingCommandKind.FUELING,
+        commandId,
+      });
       this.logger.error(
         `Failed to publish fueling command ${commandId} for car ${carId}`,
         error instanceof Error ? error.stack : undefined,
@@ -110,7 +135,7 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
 
     let result: CarFuelingCommandResult;
     try {
-      result = await ackPromise;
+      result = await pending;
     } catch {
       throw createApiException(
         HttpStatus.GATEWAY_TIMEOUT,
@@ -127,31 +152,65 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
       );
     }
 
-    const companyName = await this.tenantDb.run(context, (tx) =>
-      fetchCompanyName(tx, car.companyId),
-    );
+    if (result.action !== action) {
+      throw createApiException(
+        HttpStatus.CONFLICT,
+        ApiErrorCode.CONFLICT,
+        'Truck acknowledged a different fueling command',
+      );
+    }
 
-    await this.auditLogService.record(context, {
+    return result;
+  }
+
+  protected applyAck(event: MqttFuelingAckEvent): Promise<boolean> {
+    return this.pendingCommands.finish<FuelingPending>({
+      carId: event.carId,
+      kind: MqttPendingCommandKind.FUELING,
+      commandId: event.commandId,
+      success: event.success,
+      accept: (saved) => saved.action === event.action,
+      apply: (tx, saved) => this._recordFueling(tx, saved, event),
+    });
+  }
+
+  private async _recordFueling(
+    tx: TenantTransaction,
+    saved: FuelingPending,
+    event: MqttFuelingAckEvent,
+  ): Promise<void> {
+    const car = await this.carsReader.getById(tx, event.carId);
+    const companyName = await fetchCompanyName(tx, car.companyId);
+
+    await this.auditLogService.record(saved.context, {
       action:
-        action === 'enable'
+        saved.action === 'enable'
           ? AuditActions.CAR_FUELING_ENABLED
           : AuditActions.CAR_FUELING_DISABLED,
       companyId: car.companyId,
       entityType: AuditEntityType.CAR,
       entityId: car.id,
+      tx,
+      ipAddress: saved.ipAddress,
+      userAgent: saved.userAgent,
       metadata: {
         ...buildAuditContext({
           companyName,
           entityLabel: formatAuditCarLabel(car),
         }),
         snapshot: {
-          commandId,
-          action,
-          message: result.message,
+          commandId: event.commandId,
+          action: saved.action,
+          message: event.message,
         },
       },
     });
-
-    return result;
   }
 }
+
+type FuelingPending = {
+  context: ApiTenantContext;
+  action: CarFuelingAction;
+  ipAddress: string | null;
+  userAgent: string | null;
+};

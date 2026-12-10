@@ -38,6 +38,9 @@ export type RecordAuditLogInput = {
   entityId?: string | null;
   metadata?: AuditLogMetadata;
   actor?: AuditActor | AuthSession | null;
+  /** Overrides the active HTTP request when the audit is written later. */
+  ipAddress?: string | null;
+  userAgent?: string | null;
   /**
    * When recording inside an open `tenantDb.run` callback, pass that `tx`.
    * Otherwise a nested `tenantDb.run` opens a second connection and can
@@ -83,8 +86,14 @@ export class AuditLogService {
         entityType: input.entityType ?? null,
         entityId: input.entityId ?? null,
         metadata,
-        ipAddress: this.auditRequestContext.getIpAddress(),
-        userAgent: this.auditRequestContext.getUserAgent(),
+        ipAddress:
+          input.ipAddress !== undefined
+            ? input.ipAddress
+            : this.auditRequestContext.getIpAddress(),
+        userAgent:
+          input.userAgent !== undefined
+            ? input.userAgent
+            : this.auditRequestContext.getUserAgent(),
       };
 
       if (input.tx) {

@@ -13,18 +13,29 @@ import Redis from 'ioredis';
 import { AuditLogService } from '../audit-logs/audit-log.service';
 import {
   buildAuditContext,
+  diffAuditChanges,
   fetchCompanyName,
   formatAuditCarLabel,
 } from '../audit-logs/audit-log.utils';
 import { CarsReader } from '../cars/cars-reader.service';
+import { CAR_AUDIT_FIELDS } from '../cars/cars.types';
+import { toCarPricingUpsert } from '../cars/car-pricing.utils';
 import { createApiException } from '../common/exceptions/api.exception';
+import { carPricing } from '../database/schema/car-pricing.schema';
+import type { TenantTransaction } from '../database/tenant-db.types';
+import type { ApiTenantContext } from '../database/tenant-context.types';
 import { TenantDbService } from '../database/tenant-db.service';
 import { REDIS } from '../redis/redis.tokens';
 import {
   MqttAckCommandService,
+  pendingAckKey,
   TRUCK_TIMEOUT_MESSAGE,
 } from './mqtt-ack-command.service';
 import { MqttBrokerService } from './mqtt-broker.service';
+import {
+  MqttPendingCommandKind,
+  MqttPendingCommandService,
+} from './mqtt-pending-command.service';
 import {
   MQTT_FUEL_CONFIG_ACK_CHANNEL,
   parseFuelConfigAckEvent,
@@ -46,7 +57,7 @@ type PreparedFuelConfigCommand = {
   context: TenantContext;
   car: Car;
   identity: MqttDeviceIdentity;
-  fuelConfig: CarFuelConfig;
+  pricing: CarPricing;
 };
 
 /**
@@ -60,6 +71,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
     private readonly tenantDb: TenantDbService,
     private readonly carsReader: CarsReader,
     private readonly auditLogService: AuditLogService,
+    private readonly pendingCommands: MqttPendingCommandService,
     @Inject(REDIS) redis: Redis,
   ) {
     super(broker, redis, {
@@ -84,7 +96,11 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
   }): Promise<PreparedFuelConfigCommand> {
     const prepared = await this._prepareFuelConfig(options);
     this.assertBrokerConnected();
-    return { context: options.context, ...prepared };
+    return {
+      context: options.context,
+      pricing: options.pricing,
+      ...prepared,
+    };
   }
 
   /**
@@ -94,21 +110,38 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
   async publishFuelConfig(
     command: PreparedFuelConfigCommand,
   ): Promise<CarFuelConfigCommandResult> {
-    const { context, car, identity, fuelConfig } = command;
+    const { context, car, pricing } = command;
     const payload = buildFuelConfigCommandPayload({
-      identity,
-      fuelConfig,
+      identity: command.identity,
+      fuelConfig: this._requireFuelConfig(pricing),
     });
     const commandId = payload.command.commandId;
-    const topic = buildMqttFuelConfigCommandTopic(car.id);
-    const body = JSON.stringify(payload);
 
-    const ackPromise = this.waitForAck({ carId: car.id, commandId });
+    await this.pendingCommands.save({
+      context,
+      carId: car.id,
+      companyId: car.companyId,
+      kind: MqttPendingCommandKind.FUEL_CONFIG,
+      commandId,
+      saved: { context, pricing },
+    });
+
+    const pending = this.waitForAck({ carId: car.id, commandId });
 
     try {
-      await this.broker.publish(topic, body, { qos: 2 });
+      await this.broker.publish(
+        buildMqttFuelConfigCommandTopic(car.id),
+        JSON.stringify(payload),
+        { qos: 2 },
+      );
     } catch (error) {
-      this.cancelPending({ carId: car.id, commandId });
+      this._takePending(pendingAckKey(car.id, commandId));
+      await this.pendingCommands.remove({
+        context,
+        carId: car.id,
+        kind: MqttPendingCommandKind.FUEL_CONFIG,
+        commandId,
+      });
       this.logger.error(
         `Failed to publish fuel-config command ${commandId} for car ${car.id}`,
         error instanceof Error ? error.stack : undefined,
@@ -122,7 +155,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
 
     let result: CarFuelConfigCommandResult;
     try {
-      result = await ackPromise;
+      result = await pending;
     } catch {
       throw createApiException(
         HttpStatus.GATEWAY_TIMEOUT,
@@ -139,22 +172,57 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       );
     }
 
-    const companyName = await this.tenantDb.run(context, (tx) =>
-      fetchCompanyName(tx, car.companyId),
-    );
+    return result;
+  }
+
+  protected applyAck(event: MqttFuelConfigAckEvent): Promise<boolean> {
+    return this.pendingCommands.finish<FuelConfigPending>({
+      carId: event.carId,
+      kind: MqttPendingCommandKind.FUEL_CONFIG,
+      commandId: event.commandId,
+      success: event.success,
+      apply: (tx, saved) => this._saveAcceptedFuelConfig(tx, saved, event),
+    });
+  }
+
+  private async _saveAcceptedFuelConfig(
+    tx: TenantTransaction,
+    saved: FuelConfigPending,
+    result: MqttFuelConfigAckEvent,
+  ): Promise<void> {
+    const { context, pricing, ipAddress, userAgent } = saved;
+    const fuelConfig = this._requireFuelConfig(pricing);
+    const existing = await this.carsReader.getById(tx, result.carId);
+    const pricingWrite = toCarPricingUpsert({
+      carId: existing.id,
+      companyId: existing.companyId,
+      pricing,
+    });
+
+    await tx.insert(carPricing).values(pricingWrite.values).onConflictDoUpdate({
+      target: carPricing.carId,
+      set: pricingWrite.set,
+    });
+
+    const updated = await this.carsReader.getById(tx, existing.id);
+    const companyName = await fetchCompanyName(tx, updated.companyId);
+    const auditContext = buildAuditContext({
+      companyName,
+      entityLabel: formatAuditCarLabel(updated),
+    });
 
     await this.auditLogService.record(context, {
       action: AuditActions.CAR_FUEL_CONFIG_SENT,
-      companyId: car.companyId,
+      companyId: updated.companyId,
       entityType: AuditEntityType.CAR,
-      entityId: car.id,
+      entityId: updated.id,
+      tx,
+      ipAddress,
+      userAgent,
       metadata: {
-        ...buildAuditContext({
-          companyName,
-          entityLabel: formatAuditCarLabel(car),
-        }),
+        ...auditContext,
         snapshot: {
-          commandId,
+          commandId: result.commandId,
           pricePerLiter: fuelConfig.pricePerLiter,
           wage: fuelConfig.wage,
           volumeThresholdLiters: fuelConfig.volumeThresholdLiters,
@@ -163,7 +231,19 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       },
     });
 
-    return result;
+    await this.auditLogService.record(context, {
+      action: AuditActions.CAR_UPDATED,
+      companyId: updated.companyId,
+      entityType: AuditEntityType.CAR,
+      entityId: updated.id,
+      tx,
+      ipAddress,
+      userAgent,
+      metadata: {
+        ...auditContext,
+        changes: diffAuditChanges(existing, updated, CAR_AUDIT_FIELDS),
+      },
+    });
   }
 
   private async _prepareFuelConfig(options: {
@@ -173,7 +253,6 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
   }): Promise<{
     car: Car;
     identity: MqttDeviceIdentity;
-    fuelConfig: CarFuelConfig;
   }> {
     const car = await this.tenantDb.run(options.context, (tx) =>
       this.carsReader.getById(tx, options.carId),
@@ -189,7 +268,13 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       );
     }
 
-    const mapped = toCarFuelConfig(options.pricing);
+    this._requireFuelConfig(options.pricing);
+
+    return { car, identity };
+  }
+
+  private _requireFuelConfig(pricing: CarPricing): CarFuelConfig {
+    const mapped = toCarFuelConfig(pricing);
     if (!('fuelConfig' in mapped)) {
       throw createApiException(
         HttpStatus.BAD_REQUEST,
@@ -199,6 +284,13 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       );
     }
 
-    return { car, identity, fuelConfig: mapped.fuelConfig };
+    return mapped.fuelConfig;
   }
 }
+
+type FuelConfigPending = {
+  context: ApiTenantContext;
+  pricing: CarPricing;
+  ipAddress: string | null;
+  userAgent: string | null;
+};

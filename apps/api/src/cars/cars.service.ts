@@ -48,6 +48,7 @@ import {
   buildCarSearchFilter,
 } from './cars-list-filters';
 import { CAR_POSTGRES_MAPPINGS } from './cars-postgres-mappings';
+import { toCarPricingUpsert } from './car-pricing.utils';
 import { CarsReader, mapCarRow } from './cars-reader.service';
 import {
   CAR_AUDIT_FIELDS,
@@ -389,26 +390,26 @@ export class CarsService {
 
     if (fuelConfigCommand) {
       await this.fuelConfigCommandService.publishFuelConfig(fuelConfigCommand);
+      return this.tenantDb.run(context, (tx) =>
+        this.carsReader.getById(tx, id),
+      );
     }
 
     try {
       return await this.tenantDb.run(context, async (tx) => {
         const existing = await this.carsReader.getById(tx, id);
-        const pricingColumns = toCarPricingColumns(dto);
+        const pricingWrite = toCarPricingUpsert({
+          carId: existing.id,
+          companyId: existing.companyId,
+          pricing: dto,
+        });
 
         await tx
           .insert(carPricing)
-          .values({
-            carId: existing.id,
-            companyId: existing.companyId,
-            ...pricingColumns,
-          })
+          .values(pricingWrite.values)
           .onConflictDoUpdate({
             target: carPricing.carId,
-            set: {
-              companyId: existing.companyId,
-              ...pricingColumns,
-            },
+            set: pricingWrite.set,
           });
 
         const updated = await this.carsReader.getById(tx, existing.id);
@@ -503,17 +504,6 @@ export class CarsService {
 
 const hasPricing = (pricing: CarPricing) =>
   CAR_PRICING_KEYS.some((key) => pricing[key] != null);
-
-const toCarPricingColumns = (pricing: CarPricing) => ({
-  petrolPricePerLiter: pricing.petrolPricePerLiter,
-  feeThresholdX: pricing.feeThresholdX,
-  feeThresholdY: pricing.feeThresholdY,
-  feeThresholdZ: pricing.feeThresholdZ,
-  feeUpToX: pricing.feeUpToX,
-  feeXToY: pricing.feeXToY,
-  feeYToZ: pricing.feeYToZ,
-  feeAboveZ: pricing.feeAboveZ,
-});
 
 function emptyToNull(value: string | null | undefined): string | null {
   if (value == null) {

@@ -6,6 +6,7 @@ import { MqttCredentialsService } from './mqtt-credentials.service';
 import { MqttFuelConfigCommandService } from './mqtt-fuel-config-command.service';
 import { MqttFuelingCommandService } from './mqtt-fueling-command.service';
 import { MqttOutputCommandService } from './mqtt-output-command.service';
+import { MqttPendingCommandService } from './mqtt-pending-command.service';
 import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
 
 @Module({
@@ -16,6 +17,7 @@ import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
     MqttOutputCommandService,
     MqttFuelConfigCommandService,
     MqttFuelingCommandService,
+    MqttPendingCommandService,
     MqttTelemetrySubscriber,
   ],
   exports: [

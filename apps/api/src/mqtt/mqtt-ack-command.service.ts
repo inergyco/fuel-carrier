@@ -20,7 +20,6 @@ export type MqttAckEvent = {
 };
 
 type PendingMqttAck<TEvent extends MqttAckEvent> = {
-  carId: string;
   resolve: (result: TEvent) => void;
   reject: (error: Error) => void;
   timer: ReturnType<typeof setTimeout>;
@@ -43,6 +42,9 @@ export type MqttAckCommandOptions<TEvent extends MqttAckEvent> = {
  * Shared MQTT command lifecycle: publish from the HTTP-handling instance,
  * wait for the truck ACK, and mirror that ACK over Redis because a `$share`
  * subscription may deliver it to another API instance.
+ *
+ * The instance that receives the MQTT ack commits saved device state via
+ * `applyAck`. The Redis copy only wakes the HTTP waiter.
  */
 export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
   implements OnModuleInit, OnModuleDestroy
@@ -78,6 +80,10 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
   }
 
   async onModuleDestroy(): Promise<void> {
+    for (const key of this.pendingByKey.keys()) {
+      this._takePending(key)?.reject(new Error(this.ack.cancelledMessage));
+    }
+
     if (!this.ackSubscriber) {
       return;
     }
@@ -103,30 +109,21 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
     commandId: number;
   }): Promise<TEvent> {
     const key = pendingAckKey(options.carId, options.commandId);
+    this._takePending(key)?.reject(new Error(this.ack.cancelledMessage));
 
     return new Promise((resolve, reject) => {
-      this._dropPending(key, this.ack.cancelledMessage);
-
       const timer = setTimeout(() => {
-        this.pendingByKey.delete(key);
-        reject(new Error(this.ack.timeoutMessage));
+        this._takePending(key)?.reject(new Error(this.ack.timeoutMessage));
       }, this.timeoutMs);
-
-      this.pendingByKey.set(key, {
-        carId: options.carId,
-        resolve,
-        reject,
-        timer,
-      });
+      this.pendingByKey.set(key, { resolve, reject, timer });
     });
   }
 
-  protected cancelPending(options: { carId: string; commandId: number }): void {
-    this._dropPending(
-      pendingAckKey(options.carId, options.commandId),
-      this.ack.cancelledMessage,
-    );
-  }
+  /**
+   * Commits the saved command for this ack. Return false when the ack does
+   * not match the command still saved for that truck.
+   */
+  protected abstract applyAck(event: TEvent): Promise<boolean>;
 
   private async _handleBrokerMessage(
     topic: string,
@@ -142,7 +139,21 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
       return;
     }
 
-    // Resolve locally if this instance is waiting, then mirror for peers.
+    let claimed = false;
+    try {
+      claimed = await this.applyAck(event);
+    } catch (error) {
+      this.logger.error(
+        `Failed to apply ${this.ack.label} commandId=${event.commandId} for car ${event.carId}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      return;
+    }
+
+    if (!claimed) {
+      return;
+    }
+
     this._resolveFromAckEvent(event);
 
     try {
@@ -160,28 +171,22 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
       return;
     }
 
-    const key = pendingAckKey(event.carId, event.commandId);
-    const pending = this.pendingByKey.get(key);
-    if (!pending) {
-      return;
-    }
-
-    clearTimeout(pending.timer);
-    this.pendingByKey.delete(key);
-    pending.resolve(event);
+    this._takePending(pendingAckKey(event.carId, event.commandId))?.resolve(
+      event,
+    );
   }
 
-  private _dropPending(key: string, message: string): void {
+  protected _takePending(key: string): PendingMqttAck<TEvent> | undefined {
     const pending = this.pendingByKey.get(key);
     if (!pending) {
-      return;
+      return undefined;
     }
 
     clearTimeout(pending.timer);
     this.pendingByKey.delete(key);
-    pending.reject(new Error(message));
+    return pending;
   }
 }
 
-const pendingAckKey = (carId: string, commandId: number) =>
+export const pendingAckKey = (carId: string, commandId: number) =>
   `${carId}:${commandId}`;
