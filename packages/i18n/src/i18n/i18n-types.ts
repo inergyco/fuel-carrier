@@ -480,6 +480,16 @@ type RootTranslation = {
 			 */
 			retry: string
 		}
+		carStatus: {
+			/**
+			 * O​n​l​i​n​e
+			 */
+			online: string
+			/**
+			 * O​f​f​l​i​n​e
+			 */
+			offline: string
+		}
 		queryError: {
 			/**
 			 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​i​s​ ​d​a​t​a​.​ ​T​r​y​ ​a​g​a​i​n​.
@@ -3612,7 +3622,7 @@ type RootTranslation = {
 			 */
 			licensePlate: string
 			/**
-			 * A​s​s​i​g​n​e​d​ ​d​r​i​v​e​r
+			 * D​r​i​v​e​r
 			 */
 			driver: string
 			/**
@@ -4965,6 +4975,16 @@ export type TranslationFunctions = {
 			 * Retry
 			 */
 			retry: () => LocalizedString
+		}
+		carStatus: {
+			/**
+			 * Online
+			 */
+			online: () => LocalizedString
+			/**
+			 * Offline
+			 */
+			offline: () => LocalizedString
 		}
 		queryError: {
 			/**
@@ -8010,7 +8030,7 @@ export type TranslationFunctions = {
 			 */
 			licensePlate: () => LocalizedString
 			/**
-			 * Assigned driver
+			 * Driver
 			 */
 			driver: () => LocalizedString
 			/**

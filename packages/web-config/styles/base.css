@@ -103,3 +103,19 @@
     cursor: pointer;
   }
 }
+
+@keyframes car-status-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .car-status-live-dot {
+    animation: car-status-blink 1.6s ease-in-out infinite;
+  }
+}

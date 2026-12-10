@@ -138,6 +138,10 @@ const en: BaseTranslation = {
       loadFailed: 'Couldn’t load live data. Try again.',
       retry: 'Retry',
     },
+    carStatus: {
+      online: 'Online',
+      offline: 'Offline',
+    },
     queryError: {
       loadFailed: 'Couldn’t load this data. Try again.',
       retry: 'Retry',
@@ -1035,7 +1039,7 @@ const en: BaseTranslation = {
       title: 'Vehicles',
       subtitle: 'Manage vehicles for your company',
       licensePlate: 'License plate',
-      driver: 'Assigned driver',
+      driver: 'Driver',
       noDriver: 'No driver assigned',
       hasHighGrade: 'High-grade petrol',
       tankCount: 'Tank count',

@@ -4,6 +4,7 @@ import type { UpdateCarPricingDto } from "@fuel-carrier/shared-validation/car/pr
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   CarFuelingToggle,
+  CarLivenessStatus,
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
@@ -70,7 +71,7 @@ export function CarDetailHeader({
 
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className={cn(carDetailDriverChipClassName, "py-1 pe-1 w-full")}>
+      <div className={cn(carDetailDriverChipClassName, "py-1 pe-1")}>
         <User
           className={iconSmClassName}
           strokeWidth={ICON_STROKE_WIDTH}
@@ -82,6 +83,11 @@ export function CarDetailHeader({
           </span>
           <span className="font-medium">{driverName}</span>
         </span>
+        <CarLivenessStatus
+          carId={car.id}
+          onlineLabel={LL.common.carStatus.online()}
+          offlineLabel={LL.common.carStatus.offline()}
+        />
         <ContextMenu label={LL.common.moreActions()} className="shrink-0">
           {canManage ? (
             <>
@@ -124,10 +130,7 @@ export function CarDetailHeader({
           ) : null}
           <Link
             to="/panel/cars/$carId/telemetry"
-            params={(current) => ({
-              ...current,
-              carId: car.id,
-            })}
+            params={{ carId: car.id }}
             role="menuitem"
             tabIndex={-1}
             className={contextMenuItemClassName()}
@@ -143,10 +146,7 @@ export function CarDetailHeader({
           </Link>
           <Link
             to="/panel/cars/$carId/fuel-movements"
-            params={(current) => ({
-              ...current,
-              carId: car.id,
-            })}
+            params={{ carId: car.id }}
             role="menuitem"
             tabIndex={-1}
             className={contextMenuItemClassName()}

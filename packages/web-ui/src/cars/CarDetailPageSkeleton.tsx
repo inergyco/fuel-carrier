@@ -1,5 +1,7 @@
 import { Skeleton } from '../ui'
 import { cn } from '../utils'
+import { carDetailDriverChipClassName } from './car-detail-action-class-name'
+import { CarLivenessStatusSkeleton } from './CarLivenessStatus'
 
 export type CarDetailPageSkeletonProps = {
   label: string
@@ -13,9 +15,11 @@ export function CarDetailPageSkeleton({
 }: CarDetailPageSkeletonProps) {
   return (
     <div role="status" aria-busy="true" aria-label={label}>
-      <div className="mb-6 inline-flex w-full max-w-full items-center gap-2 rounded-lg border border-base-content/10 bg-base-100/40 px-3 py-1 pe-1 sm:w-fit">
+      <div className={cn(carDetailDriverChipClassName, 'mb-6 py-1 pe-1')}>
         <Skeleton className="size-4 shrink-0 rounded-full" />
-        <Skeleton className="h-4 min-w-0 flex-1 sm:w-36 sm:flex-none" />
+        <Skeleton className="h-4 w-12 shrink-0" />
+        <Skeleton className="h-4 min-w-0 flex-1 sm:w-24 sm:flex-none" />
+        <CarLivenessStatusSkeleton />
         <Skeleton className="size-11 shrink-0 rounded-lg" />
       </div>
       <div className="flex flex-col gap-6">

@@ -12,6 +12,11 @@ export {
   type CarDetailPageSkeletonProps,
 } from './CarDetailPageSkeleton'
 export {
+  CarLivenessStatus,
+  CarLivenessStatusSkeleton,
+  type CarLivenessStatusProps,
+} from './CarLivenessStatus'
+export {
   CarTanksSection,
   type CarTanksSectionLabels,
   type CarTanksSectionProps,

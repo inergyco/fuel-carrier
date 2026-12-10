@@ -139,6 +139,10 @@ const fa: Translation = {
       loadFailed: "بارگذاری داده‌های زنده ممکن نشد. دوباره تلاش کنید.",
       retry: "تلاش مجدد",
     },
+    carStatus: {
+      online: "آنلاین",
+      offline: "آفلاین",
+    },
     queryError: {
       loadFailed: "بارگذاری این داده‌ها ممکن نشد. دوباره تلاش کنید.",
       retry: "تلاش مجدد",
@@ -1025,7 +1029,7 @@ const fa: Translation = {
       title: "خودروها",
       subtitle: "مدیریت خودروهای شرکت شما",
       licensePlate: "پلاک",
-      driver: "راننده تخصیص‌یافته",
+      driver: "راننده",
       noDriver: "راننده‌ای تخصیص داده نشده",
       hasHighGrade: "بنزین سوپر",
       tankCount: "تعداد مخزن",

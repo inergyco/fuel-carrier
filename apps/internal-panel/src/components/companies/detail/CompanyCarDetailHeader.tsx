@@ -5,6 +5,7 @@ import { useI18nContext } from '@fuel-carrier/i18n/react'
 import {
   CarFirmwareIdentityModal,
   CarFuelingToggle,
+  CarLivenessStatus,
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
@@ -69,9 +70,7 @@ export function CompanyCarDetailHeader({
 
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div
-        className={cn(carDetailDriverChipClassName, 'py-1 pe-1')}
-      >
+      <div className={cn(carDetailDriverChipClassName, 'py-1 pe-1')}>
         <User
           className={iconSmClassName}
           strokeWidth={ICON_STROKE_WIDTH}
@@ -81,6 +80,11 @@ export function CompanyCarDetailHeader({
           <span className="text-base-content/45">{detail.driver()}: </span>
           <span className="font-medium">{driverName}</span>
         </span>
+        <CarLivenessStatus
+          carId={car.id}
+          onlineLabel={LL.common.carStatus.online()}
+          offlineLabel={LL.common.carStatus.offline()}
+        />
         <ContextMenu label={LL.common.moreActions()} className="shrink-0">
             <CarCustodyActions car={car} custody={custody} layout="menu" />
             <ContextMenuItem
