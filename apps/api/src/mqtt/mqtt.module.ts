@@ -3,9 +3,9 @@ import { CarTelemetryModule } from '../car-telemetry/car-telemetry.module';
 import { CarsReaderModule } from '../cars/cars-reader.module';
 import { MqttBrokerService } from './mqtt-broker.service';
 import { MqttCredentialsService } from './mqtt-credentials.service';
+import { MqttDevicePowerCommandService } from './mqtt-device-power-command.service';
 import { MqttFuelConfigCommandService } from './mqtt-fuel-config-command.service';
 import { MqttFuelingCommandService } from './mqtt-fueling-command.service';
-import { MqttOutputCommandService } from './mqtt-output-command.service';
 import { MqttPendingCommandService } from './mqtt-pending-command.service';
 import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
 
@@ -14,7 +14,7 @@ import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
   providers: [
     MqttBrokerService,
     MqttCredentialsService,
-    MqttOutputCommandService,
+    MqttDevicePowerCommandService,
     MqttFuelConfigCommandService,
     MqttFuelingCommandService,
     MqttPendingCommandService,
@@ -22,7 +22,7 @@ import { MqttTelemetrySubscriber } from './mqtt-telemetry.subscriber';
   ],
   exports: [
     MqttCredentialsService,
-    MqttOutputCommandService,
+    MqttDevicePowerCommandService,
     MqttFuelConfigCommandService,
     MqttFuelingCommandService,
   ],

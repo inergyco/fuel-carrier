@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { CarTelemetryService } from '../car-telemetry/car-telemetry.service';
 import { MqttBrokerService } from './mqtt-broker.service';
-import { MqttOutputCommandService } from './mqtt-output-command.service';
+import { MqttDevicePowerCommandService } from './mqtt-device-power-command.service';
 import { buildMqttAckTopic } from './mqtt-secret.utils';
 import {
   buildTelemetryAck,
@@ -18,7 +18,7 @@ export class MqttTelemetrySubscriber implements OnModuleInit {
   constructor(
     private readonly broker: MqttBrokerService,
     private readonly carTelemetryService: CarTelemetryService,
-    private readonly outputCommandService: MqttOutputCommandService,
+    private readonly devicePowerCommandService: MqttDevicePowerCommandService,
   ) {}
 
   onModuleInit(): void {
@@ -43,10 +43,13 @@ export class MqttTelemetrySubscriber implements OnModuleInit {
     }
 
     try {
-      await this.outputCommandService.rememberDeviceIdentity(sample.carId, {
-        companyCode: sample.companyId,
-        deviceId: sample.deviceId,
-      });
+      await this.devicePowerCommandService.rememberDeviceIdentity(
+        sample.carId,
+        {
+          companyCode: sample.companyId,
+          deviceId: sample.deviceId,
+        },
+      );
 
       const stored =
         await this.carTelemetryService.ingestDeviceTelemetry(sample);

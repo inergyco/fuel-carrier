@@ -52,7 +52,7 @@ import { buildMqttOutputCommandTopic } from './mqtt-secret.utils';
  * waits for the truck ACK.
  */
 @Injectable()
-export class MqttOutputCommandService extends MqttAckCommandService<MqttOutputAckEvent> {
+export class MqttDevicePowerCommandService extends MqttAckCommandService<MqttOutputAckEvent> {
   constructor(
     broker: MqttBrokerService,
     private readonly tenantDb: TenantDbService,

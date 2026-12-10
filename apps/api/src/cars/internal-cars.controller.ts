@@ -63,7 +63,7 @@ import { assertUuidParam } from '../common/validation/uuid.utils';
 import { internalTenantContext } from '../database/tenant-context.utils';
 import { MqttCredentialsService } from '../mqtt/mqtt-credentials.service';
 import { MqttFuelingCommandService } from '../mqtt/mqtt-fueling-command.service';
-import { MqttOutputCommandService } from '../mqtt/mqtt-output-command.service';
+import { MqttDevicePowerCommandService } from '../mqtt/mqtt-device-power-command.service';
 import {
   ApiEnvelopeOkPaginatedResponse,
   ApiEnvelopeBadRequestResponse,
@@ -97,7 +97,7 @@ export class InternalCarsController {
     private readonly carsService: CarsService,
     private readonly carDriverAssignmentsService: CarDriverAssignmentsService,
     private readonly mqttCredentialsService: MqttCredentialsService,
-    private readonly mqttOutputCommandService: MqttOutputCommandService,
+    private readonly mqttDevicePowerCommandService: MqttDevicePowerCommandService,
     private readonly mqttFuelingCommandService: MqttFuelingCommandService,
   ) {}
 
@@ -177,7 +177,7 @@ export class InternalCarsController {
     @Body(new ZodValidationPipe(carOutputCommandDtoSchema))
     dto: CarOutputCommandDto,
   ): Promise<CarOutputCommandResult> {
-    return this.mqttOutputCommandService.sendOutputCommand(
+    return this.mqttDevicePowerCommandService.sendOutputCommand(
       internalTenantContext(user),
       id,
       dto.action,
