@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { Car } from "@fuel-carrier/shared-types";
-import type { UpdateCarPricingDto } from "@fuel-carrier/shared-validation/car/pricing";
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   CarFuelingToggle,
@@ -8,6 +7,7 @@ import {
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
+  useCarPricingSave,
 } from "@fuel-carrier/web-ui/cars";
 import {
   Activity,
@@ -18,12 +18,12 @@ import {
 } from "@fuel-carrier/web-ui/icons";
 import { useQueryClient } from "@fuel-carrier/web-ui/query";
 import {
+  Alert,
   ContextMenu,
   ContextMenuItem,
   contextMenuItemClassName,
   ICON_STROKE_WIDTH,
   iconSmClassName,
-  useToast,
 } from "@fuel-carrier/web-ui/ui";
 import { cn } from "@fuel-carrier/web-ui/utils";
 import { Link } from "@tanstack/react-router";
@@ -47,9 +47,14 @@ export function CarDetailHeader({
   const { LL } = useI18nContext();
   const mqtt = useCarMqttCredentials();
   const queryClient = useQueryClient();
-  const toast = useToast();
   const [pricingOpen, setPricingOpen] = useState(false);
   const driverName = custody.currentDriverName(car);
+  const savePricing = useCarPricingSave({
+    save: (dto) => updateCarPricing(car.id, dto),
+    refresh: () => queryClient.invalidateQueries({ queryKey: carKeys.all }),
+    savedMessage: LL.externalPanel.toast.pricingUpdated(),
+    sentMessage: LL.common.companyPricing.sentToTruck(),
+  });
 
   function handleOpenMqttCredentials() {
     mqtt.openMqttCredentials(car);
@@ -61,12 +66,6 @@ export function CarDetailHeader({
 
   function handleClosePricing() {
     setPricingOpen(false);
-  }
-
-  async function handleSavePricing(dto: UpdateCarPricingDto) {
-    await updateCarPricing(car.id, dto);
-    await queryClient.invalidateQueries({ queryKey: carKeys.all });
-    toast.success(LL.externalPanel.toast.pricingUpdated());
   }
 
   return (
@@ -163,13 +162,17 @@ export function CarDetailHeader({
         </ContextMenu>
       </div>
 
+      {car.pendingPricing ? (
+        <Alert>{LL.common.companyPricing.pendingNotice()}</Alert>
+      ) : null}
+
       {canManage ? (
         <>
           <CarPricingModal
             open={pricingOpen}
             car={car}
             onClose={handleClosePricing}
-            savePricing={handleSavePricing}
+            savePricing={savePricing}
           />
           <CarMqttCredentialsModals
             target={mqtt.mqttTarget}

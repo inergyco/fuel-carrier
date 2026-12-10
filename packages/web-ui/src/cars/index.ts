@@ -56,6 +56,7 @@ export {
   CarPricingModal,
   type CarPricingModalProps,
 } from './CarPricingModal'
+export { useCarPricingSave } from './useCarPricingSave'
 export {
   CarFirmwareIdentityModal,
   type CarFirmwareIdentityModalLabels,

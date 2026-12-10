@@ -51,6 +51,11 @@ export type Car = {
   createdAt: string;
   /** ISO-8601 timestamptz from the API. */
   updatedAt: string;
+  /**
+   * Price already sent to the truck and still waiting for acknowledgement.
+   * Null when nothing is outstanding. List responses leave this null.
+   */
+  pendingPricing: CarPricing | null;
 };
 
 /** Pricing fields stored on a `car_pricing` row owned by `carId`. */
@@ -66,8 +71,20 @@ export type CarPricing = Pick<
   | 'feeAboveZ'
 >;
 
+/** Pricing save. `awaitingTruckAck` means the truck has not confirmed yet. */
+export type UpdateCarPricingResult = {
+  car: Car;
+  awaitingTruckAck: boolean;
+};
+
 /** Create/update payload — deletedAt, driver summary, and pricing are server-managed. */
 export type CarInput = Omit<
   Car,
-  'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'driver' | keyof CarPricing
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'deletedAt'
+  | 'driver'
+  | 'pendingPricing'
+  | keyof CarPricing
 >;

@@ -180,6 +180,11 @@ const en: BaseTranslation = {
       feeAboveZ: 'Fee above z liters',
       save: 'Save pricing',
       saving: 'Saving…',
+      waitingForTruck: 'Waiting for the truck…',
+      sentToTruck: 'Sent to the truck. The price is saved when it confirms.',
+      pendingNotice:
+        'A new price is on its way to the truck. It is saved when the truck confirms.',
+      pendingReplaces: 'Saving again replaces the price that is still waiting.',
       saveFailed: 'Could not save pricing. Please try again.',
       firmwareIdentityRequired:
         'Firmware company/device IDs are not set — add them on the vehicle, or wait for telemetry.',

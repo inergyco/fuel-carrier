@@ -14,6 +14,9 @@ export function useCarQuery(
       return fetchCar(carId)
     },
     enabled: (options?.enabled ?? true) && Boolean(carId),
+    refetchInterval: function pollWhilePricingPending(query) {
+      return query.state.data?.pendingPricing ? 4_000 : false
+    },
   })
 
   const isNotFound =

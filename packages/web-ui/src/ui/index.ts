@@ -22,6 +22,8 @@ export {
   buttonSizeClassName,
 } from './Button'
 export type { ButtonSize, ButtonVariant } from './Button'
+export { Alert } from './Alert'
+export type { AlertProps } from './Alert'
 export { Badge, badgeClassName, badgeSizeClassName } from './Badge'
 export type { BadgeVariant, BadgeSize } from './Badge'
 export { Avatar, avatarSizeClassName } from './Avatar'

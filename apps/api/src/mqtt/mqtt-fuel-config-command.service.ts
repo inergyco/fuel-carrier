@@ -28,8 +28,8 @@ import { TenantDbService } from '../database/tenant-db.service';
 import { REDIS } from '../redis/redis.tokens';
 import {
   MqttAckCommandService,
+  MqttAckTimeoutError,
   pendingAckKey,
-  TRUCK_TIMEOUT_MESSAGE,
 } from './mqtt-ack-command.service';
 import { MqttBrokerService } from './mqtt-broker.service';
 import {
@@ -106,10 +106,12 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
   /**
    * Publish an already prepared `setFuelConfig` and wait for
    * `telemetry/<uuid>/fuel-config-ack`.
+   * A timeout leaves the saved command in place and reports that the truck
+   * has not confirmed yet.
    */
   async publishFuelConfig(
     command: PreparedFuelConfigCommand,
-  ): Promise<CarFuelConfigCommandResult> {
+  ): Promise<{ awaitingTruckAck: boolean }> {
     const { context, car, pricing } = command;
     const payload = buildFuelConfigCommandPayload({
       identity: command.identity,
@@ -156,12 +158,11 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
     let result: CarFuelConfigCommandResult;
     try {
       result = await pending;
-    } catch {
-      throw createApiException(
-        HttpStatus.GATEWAY_TIMEOUT,
-        'TRUCK_TIMEOUT',
-        TRUCK_TIMEOUT_MESSAGE,
-      );
+    } catch (error) {
+      if (error instanceof MqttAckTimeoutError) {
+        return { awaitingTruckAck: true };
+      }
+      throw error;
     }
 
     if (!result.success) {
@@ -172,7 +173,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       );
     }
 
-    return result;
+    return { awaitingTruckAck: false };
   }
 
   protected applyAck(event: MqttFuelConfigAckEvent): Promise<boolean> {

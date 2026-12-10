@@ -14,6 +14,14 @@ const MQTT_ACK_TIMEOUT_MS = 20_000;
 /** High-level client message when a truck never acknowledges a command. */
 export const TRUCK_TIMEOUT_MESSAGE = 'The truck did not respond in time.';
 
+/** The HTTP wait ended. The saved command can still be acknowledged later. */
+export class MqttAckTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MqttAckTimeoutError';
+  }
+}
+
 export type MqttAckEvent = {
   carId: string;
   commandId: number;
@@ -113,7 +121,9 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
 
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.removeWait(key)?.reject(new Error(this.ack.timeoutMessage));
+        this.removeWait(key)?.reject(
+          new MqttAckTimeoutError(this.ack.timeoutMessage),
+        );
       }, this.timeoutMs);
       this.pendingByKey.set(key, { resolve, reject, timer });
     });

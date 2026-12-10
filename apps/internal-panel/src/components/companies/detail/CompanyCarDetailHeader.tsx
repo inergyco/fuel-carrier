@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import type { Car } from '@fuel-carrier/shared-types'
-import type { UpdateCarPricingDto } from '@fuel-carrier/shared-validation/car/pricing'
-import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { useState } from "react";
+import type { Car } from "@fuel-carrier/shared-types";
+import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   CarFirmwareIdentityModal,
   CarFuelingToggle,
@@ -9,68 +8,75 @@ import {
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
-} from '@fuel-carrier/web-ui/cars'
-import { Activity, Banknote, Cpu, Droplets, KeyRound, User } from '@fuel-carrier/web-ui/icons'
-import { useQueryClient } from '@fuel-carrier/web-ui/query'
+  useCarPricingSave,
+} from "@fuel-carrier/web-ui/cars";
 import {
+  Activity,
+  Banknote,
+  Cpu,
+  Droplets,
+  KeyRound,
+  User,
+} from "@fuel-carrier/web-ui/icons";
+import { useQueryClient } from "@fuel-carrier/web-ui/query";
+import {
+  Alert,
   ConfirmModal,
   ContextMenu,
   ContextMenuItem,
   contextMenuItemClassName,
   ICON_STROKE_WIDTH,
   iconSmClassName,
-  useToast,
-} from '@fuel-carrier/web-ui/ui'
-import { cn } from '@fuel-carrier/web-ui/utils'
-import { Link } from '@tanstack/react-router'
-import { CarMqttCredentialsModals } from './CarMqttCredentialsModals'
-import { CarCustodyActions } from './custody/CarCustodyActions'
-import type { CompanyCarCustodyApi } from './custody/useCompanyCarCustody'
-import { carKeys, updateCarPricing } from '../../../lib/api/cars'
-import { useCompanyCarFirmwareIdentity } from './useCompanyCarFirmwareIdentity'
-import { useCompanyCarMqttCredentials } from './useCompanyCarMqttCredentials'
+} from "@fuel-carrier/web-ui/ui";
+import { cn } from "@fuel-carrier/web-ui/utils";
+import { Link } from "@tanstack/react-router";
+import { CarMqttCredentialsModals } from "./CarMqttCredentialsModals";
+import { CarCustodyActions } from "./custody/CarCustodyActions";
+import type { CompanyCarCustodyApi } from "./custody/useCompanyCarCustody";
+import { carKeys, updateCarPricing } from "../../../lib/api/cars";
+import { useCompanyCarFirmwareIdentity } from "./useCompanyCarFirmwareIdentity";
+import { useCompanyCarMqttCredentials } from "./useCompanyCarMqttCredentials";
 
 type CompanyCarDetailHeaderProps = {
-  car: Car
-  custody: CompanyCarCustodyApi
-}
+  car: Car;
+  custody: CompanyCarCustodyApi;
+};
 
 export function CompanyCarDetailHeader({
   car,
   custody,
 }: CompanyCarDetailHeaderProps) {
-  const { LL } = useI18nContext()
-  const mqtt = useCompanyCarMqttCredentials()
-  const firmware = useCompanyCarFirmwareIdentity(car)
-  const queryClient = useQueryClient()
-  const toast = useToast()
-  const [pricingOpen, setPricingOpen] = useState(false)
-  const detail = LL.internalPanel.companies.detail
-  const driverName = custody.currentDriverName(car)
+  const { LL } = useI18nContext();
+  const mqtt = useCompanyCarMqttCredentials();
+  const firmware = useCompanyCarFirmwareIdentity(car);
+  const queryClient = useQueryClient();
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const detail = LL.internalPanel.companies.detail;
+  const driverName = custody.currentDriverName(car);
+  const savePricing = useCarPricingSave({
+    save: (dto) => updateCarPricing(car.id, dto),
+    refresh: () => queryClient.invalidateQueries({ queryKey: carKeys.all }),
+    savedMessage: LL.internalPanel.toast.pricingUpdated(),
+    sentMessage: LL.common.companyPricing.sentToTruck(),
+  });
 
   function handleOpenMqttCredentials() {
-    mqtt.openMqttCredentials(car)
+    mqtt.openMqttCredentials(car);
   }
 
   function handleOpenPricing() {
-    setPricingOpen(true)
+    setPricingOpen(true);
   }
 
   function handleClosePricing() {
-    setPricingOpen(false)
+    setPricingOpen(false);
   }
 
-  async function handleSavePricing(dto: UpdateCarPricingDto) {
-    await updateCarPricing(car.id, dto)
-    await queryClient.invalidateQueries({ queryKey: carKeys.all })
-    toast.success(LL.internalPanel.toast.pricingUpdated())
-  }
-
-  const emptyFirmwareLabel = LL.internalPanel.companies.emptyCell()
+  const emptyFirmwareLabel = LL.internalPanel.companies.emptyCell();
 
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className={cn(carDetailDriverChipClassName, 'py-1 pe-1')}>
+      <div className={cn(carDetailDriverChipClassName, "py-1 pe-1")}>
         <User
           className={iconSmClassName}
           strokeWidth={ICON_STROKE_WIDTH}
@@ -86,101 +92,105 @@ export function CompanyCarDetailHeader({
           offlineLabel={LL.common.carStatus.offline()}
         />
         <ContextMenu label={LL.common.moreActions()} className="shrink-0">
-            <CarCustodyActions car={car} custody={custody} layout="menu" />
-            <ContextMenuItem
-              icon={
-                <Banknote
-                  className={iconSmClassName}
-                  strokeWidth={ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
-              }
-              onClick={handleOpenPricing}
-            >
-              {detail.pricingAction()}
-            </ContextMenuItem>
-            <CarOutputToggle
-              carId={car.id}
-              licensePlate={car.licensePlate}
-              presentation="menu"
-            />
-            <CarFuelingToggle
-              carId={car.id}
-              licensePlate={car.licensePlate}
-              presentation="menu"
-            />
-            <ContextMenuItem
-              icon={
-                <Cpu
-                  className={iconSmClassName}
-                  strokeWidth={ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
-              }
-              onClick={firmware.openModal}
-            >
-              {detail.firmwareIdentityAction()}
-            </ContextMenuItem>
-            <ContextMenuItem
-              icon={
-                <KeyRound
-                  className={iconSmClassName}
-                  strokeWidth={ICON_STROKE_WIDTH}
-                  aria-hidden
-                />
-              }
-              onClick={handleOpenMqttCredentials}
-            >
-              {detail.mqttCredentialsAction()}
-            </ContextMenuItem>
-            <Link
-              to="/companies/$companyId/cars/$carId/telemetry"
-              params={(current) => ({
-                ...current,
-                companyId: car.companyId,
-                carId: car.id,
-              })}
-              role="menuitem"
-              tabIndex={-1}
-              className={contextMenuItemClassName()}
-            >
-              <Activity
+          <CarCustodyActions car={car} custody={custody} layout="menu" />
+          <ContextMenuItem
+            icon={
+              <Banknote
                 className={iconSmClassName}
                 strokeWidth={ICON_STROKE_WIDTH}
                 aria-hidden
               />
-              <span className="min-w-0 truncate">
-                {LL.common.carTelemetry.action()}
-              </span>
-            </Link>
-            <Link
-              to="/companies/$companyId/cars/$carId/fuel-movements"
-              params={(current) => ({
-                ...current,
-                companyId: car.companyId,
-                carId: car.id,
-              })}
-              role="menuitem"
-              tabIndex={-1}
-              className={contextMenuItemClassName()}
-            >
-              <Droplets
+            }
+            onClick={handleOpenPricing}
+          >
+            {detail.pricingAction()}
+          </ContextMenuItem>
+          <CarOutputToggle
+            carId={car.id}
+            licensePlate={car.licensePlate}
+            presentation="menu"
+          />
+          <CarFuelingToggle
+            carId={car.id}
+            licensePlate={car.licensePlate}
+            presentation="menu"
+          />
+          <ContextMenuItem
+            icon={
+              <Cpu
                 className={iconSmClassName}
                 strokeWidth={ICON_STROKE_WIDTH}
                 aria-hidden
               />
-              <span className="min-w-0 truncate">
-                {LL.common.carFuelMovements.action()}
-              </span>
-            </Link>
-          </ContextMenu>
+            }
+            onClick={firmware.openModal}
+          >
+            {detail.firmwareIdentityAction()}
+          </ContextMenuItem>
+          <ContextMenuItem
+            icon={
+              <KeyRound
+                className={iconSmClassName}
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden
+              />
+            }
+            onClick={handleOpenMqttCredentials}
+          >
+            {detail.mqttCredentialsAction()}
+          </ContextMenuItem>
+          <Link
+            to="/companies/$companyId/cars/$carId/telemetry"
+            params={(current) => ({
+              ...current,
+              companyId: car.companyId,
+              carId: car.id,
+            })}
+            role="menuitem"
+            tabIndex={-1}
+            className={contextMenuItemClassName()}
+          >
+            <Activity
+              className={iconSmClassName}
+              strokeWidth={ICON_STROKE_WIDTH}
+              aria-hidden
+            />
+            <span className="min-w-0 truncate">
+              {LL.common.carTelemetry.action()}
+            </span>
+          </Link>
+          <Link
+            to="/companies/$companyId/cars/$carId/fuel-movements"
+            params={(current) => ({
+              ...current,
+              companyId: car.companyId,
+              carId: car.id,
+            })}
+            role="menuitem"
+            tabIndex={-1}
+            className={contextMenuItemClassName()}
+          >
+            <Droplets
+              className={iconSmClassName}
+              strokeWidth={ICON_STROKE_WIDTH}
+              aria-hidden
+            />
+            <span className="min-w-0 truncate">
+              {LL.common.carFuelMovements.action()}
+            </span>
+          </Link>
+        </ContextMenu>
       </div>
+
+      {car.pendingPricing ? (
+        <Alert>{LL.common.companyPricing.pendingNotice()}</Alert>
+      ) : null}
 
       <CarPricingModal
         open={pricingOpen}
         car={car}
         onClose={handleClosePricing}
-        savePricing={handleSavePricing}
+        savePricing={savePricing}
       />
 
       <CarFirmwareIdentityModal
@@ -234,5 +244,5 @@ export function CompanyCarDetailHeader({
         onCloseCredentials={mqtt.closeMqttCredentials}
       />
     </div>
-  )
+  );
 }

@@ -10,7 +10,7 @@ import {
   type UpdateCarPricingFormInput,
 } from '@fuel-carrier/shared-validation/car/pricing'
 import type { UseFormSetError } from 'react-hook-form'
-import { applyApiFieldErrors, isApiClientError, isTruckTimeoutError } from '../api'
+import { applyApiFieldErrors, isApiClientError } from '../api'
 import {
   Form,
   useForm,
@@ -18,6 +18,7 @@ import {
   type SubmitHandler,
 } from '../form'
 import {
+  Alert,
   CompanyPricingFields,
   companyPricingToFormValues,
   Modal,
@@ -106,7 +107,7 @@ export function CarPricingModal({
           confirmType="submit"
           confirmForm="car-pricing-form"
           loading={isSubmitting}
-          loadingLabel={labels.saving()}
+          loadingLabel={labels.waitingForTruck()}
           onCancel={handleClose}
           cancelDisabled={isSubmitting}
         />
@@ -119,6 +120,14 @@ export function CarPricingModal({
         noValidate
         className="flex flex-col gap-4"
       >
+        {car.pendingPricing ? (
+          <div className="flex flex-col gap-2">
+            <Alert>{labels.pendingNotice()}</Alert>
+            <p className="text-xs text-base-content/45">
+              {labels.pendingReplaces()}
+            </p>
+          </div>
+        ) : null}
         <CompanyPricingFields showHeading={false} />
         {serverError ? (
           <div className="rounded-lg border border-error/20 bg-error/8 px-3 py-2 text-xs text-error">
@@ -137,10 +146,6 @@ function applyPricingSaveError(
 ): string | null {
   if (hasFirmwareIdentityError(error)) {
     return LL.common.companyPricing.firmwareIdentityRequired()
-  }
-
-  if (isTruckTimeoutError(error)) {
-    return LL.common.truckTimeout()
   }
 
   return applyApiFieldErrors({

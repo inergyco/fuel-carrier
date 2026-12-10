@@ -26,6 +26,7 @@ import type {
   CarMqttCredentials,
   CarOutputCommandResult,
   PaginatedResult,
+  UpdateCarPricingResult,
 } from '@fuel-carrier/shared-types';
 import { UserRole } from '@fuel-carrier/shared-types';
 import {
@@ -267,7 +268,7 @@ export class InternalCarsController {
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateCarPricingDtoSchema))
     dto: UpdateCarPricingDto,
-  ): Promise<Car> {
+  ): Promise<UpdateCarPricingResult> {
     return this.carsService.updatePricing(internalTenantContext(user), id, dto);
   }
 

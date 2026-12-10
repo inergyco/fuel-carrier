@@ -5,6 +5,7 @@ import type {
   CarFleetStats,
   CarPricing,
   PaginatedResult,
+  UpdateCarPricingResult,
 } from '@fuel-carrier/shared-types';
 import {
   ApiErrorCode,
@@ -379,7 +380,7 @@ export class CarsService {
     context: ApiTenantContext,
     id: string,
     dto: CarPricing,
-  ): Promise<Car> {
+  ): Promise<UpdateCarPricingResult> {
     const fuelConfigCommand = hasPricing(dto)
       ? await this.fuelConfigCommandService.prepareFuelConfig({
           context,
@@ -389,10 +390,14 @@ export class CarsService {
       : null;
 
     if (fuelConfigCommand) {
-      await this.fuelConfigCommandService.publishFuelConfig(fuelConfigCommand);
-      return this.tenantDb.run(context, (tx) =>
+      const published =
+        await this.fuelConfigCommandService.publishFuelConfig(
+          fuelConfigCommand,
+        );
+      const car = await this.tenantDb.run(context, (tx) =>
         this.carsReader.getById(tx, id),
       );
+      return { car, awaitingTruckAck: published.awaitingTruckAck };
     }
 
     try {
@@ -429,7 +434,7 @@ export class CarsService {
           },
         });
 
-        return updated;
+        return { car: updated, awaitingTruckAck: false };
       });
     } catch (error) {
       rethrowPostgresError(error, CAR_POSTGRES_MAPPINGS);

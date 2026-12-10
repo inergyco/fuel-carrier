@@ -6,6 +6,7 @@ import {
   type CarMqttCredentials,
   type PaginatedResult,
   type ResourceListParams,
+  type UpdateCarPricingResult,
 } from '@fuel-carrier/shared-types'
 import { DEFAULT_LIMIT } from '@fuel-carrier/shared-types'
 import type {
@@ -85,10 +86,10 @@ export async function updateCar(
 export async function updateCarPricing(
   id: string,
   dto: UpdateCarPricingDto,
-): Promise<Car> {
+): Promise<UpdateCarPricingResult> {
   return api
     .patch(`cars/${id}/pricing`, { json: dto, timeout: 35_000 })
-    .json<Car>()
+    .json<UpdateCarPricingResult>()
 }
 
 export async function deleteCar(id: string): Promise<void> {

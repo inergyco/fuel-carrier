@@ -618,6 +618,22 @@ type RootTranslation = {
 			 */
 			saving: string
 			/**
+			 * W​a​i​t​i​n​g​ ​f​o​r​ ​t​h​e​ ​t​r​u​c​k​…
+			 */
+			waitingForTruck: string
+			/**
+			 * S​e​n​t​ ​t​o​ ​t​h​e​ ​t​r​u​c​k​.​ ​T​h​e​ ​p​r​i​c​e​ ​i​s​ ​s​a​v​e​d​ ​w​h​e​n​ ​i​t​ ​c​o​n​f​i​r​m​s​.
+			 */
+			sentToTruck: string
+			/**
+			 * A​ ​n​e​w​ ​p​r​i​c​e​ ​i​s​ ​o​n​ ​i​t​s​ ​w​a​y​ ​t​o​ ​t​h​e​ ​t​r​u​c​k​.​ ​I​t​ ​i​s​ ​s​a​v​e​d​ ​w​h​e​n​ ​t​h​e​ ​t​r​u​c​k​ ​c​o​n​f​i​r​m​s​.
+			 */
+			pendingNotice: string
+			/**
+			 * S​a​v​i​n​g​ ​a​g​a​i​n​ ​r​e​p​l​a​c​e​s​ ​t​h​e​ ​p​r​i​c​e​ ​t​h​a​t​ ​i​s​ ​s​t​i​l​l​ ​w​a​i​t​i​n​g​.
+			 */
+			pendingReplaces: string
+			/**
 			 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​p​r​i​c​i​n​g​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 			 */
 			saveFailed: string
@@ -5117,6 +5133,22 @@ export type TranslationFunctions = {
 			 * Saving…
 			 */
 			saving: () => LocalizedString
+			/**
+			 * Waiting for the truck…
+			 */
+			waitingForTruck: () => LocalizedString
+			/**
+			 * Sent to the truck. The price is saved when it confirms.
+			 */
+			sentToTruck: () => LocalizedString
+			/**
+			 * A new price is on its way to the truck. It is saved when the truck confirms.
+			 */
+			pendingNotice: () => LocalizedString
+			/**
+			 * Saving again replaces the price that is still waiting.
+			 */
+			pendingReplaces: () => LocalizedString
 			/**
 			 * Could not save pricing. Please try again.
 			 */

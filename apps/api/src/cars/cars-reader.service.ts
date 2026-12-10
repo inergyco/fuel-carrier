@@ -1,6 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
-import type { Car, CarDriverSummary } from '@fuel-carrier/shared-types';
+import { and, eq, isNull, type SQL } from 'drizzle-orm';
+import type {
+  Car,
+  CarDriverSummary,
+  CarPricing,
+} from '@fuel-carrier/shared-types';
 import { ApiErrorCode } from '@fuel-carrier/shared-types';
 import { createApiException } from '../common/exceptions/api.exception';
 import { toIsoTimestamp } from '../common/iso-timestamp.utils';
@@ -8,6 +12,8 @@ import { assertUuidParam } from '../common/validation/uuid.utils';
 import { carPricing } from '../database/schema/car-pricing.schema';
 import { cars } from '../database/schema/cars.schema';
 import { drivers } from '../database/schema/drivers.schema';
+import { mqttPendingCommands } from '../database/schema/mqtt-pending-commands.schema';
+import { MqttPendingCommandKind } from '../mqtt/mqtt-pending-command.service';
 import type { TenantTransaction } from '../database/tenant-db.types';
 import { ImageUrlService } from '../uploads/image-url.service';
 
@@ -35,12 +41,9 @@ export class CarsReader {
   async getById(tx: TenantTransaction, id: string): Promise<Car> {
     assertUuidParam(id);
 
-    const row = await tx.query.cars.findFirst({
-      where: and(eq(cars.id, id), isNull(cars.deletedAt)),
-      with: { driver: true, pricing: true },
-    });
+    const car = await loadCar(tx, and(eq(cars.id, id), isNull(cars.deletedAt)));
 
-    if (!row) {
+    if (!car) {
       throw createApiException(
         HttpStatus.NOT_FOUND,
         ApiErrorCode.NOT_FOUND,
@@ -48,7 +51,7 @@ export class CarsReader {
       );
     }
 
-    return this.presentCar(mapCarRow(row, row.driver));
+    return this.presentCar(car);
   }
 
   /** Includes soft-deleted rows (for idempotent DELETE). */
@@ -58,12 +61,9 @@ export class CarsReader {
   ): Promise<Car> {
     assertUuidParam(id);
 
-    const row = await tx.query.cars.findFirst({
-      where: eq(cars.id, id),
-      with: { driver: true, pricing: true },
-    });
+    const car = await loadCar(tx, eq(cars.id, id));
 
-    if (!row) {
+    if (!car) {
       throw createApiException(
         HttpStatus.NOT_FOUND,
         ApiErrorCode.NOT_FOUND,
@@ -71,7 +71,7 @@ export class CarsReader {
       );
     }
 
-    return this.presentCar(mapCarRow(row, row.driver));
+    return this.presentCar(car);
   }
 
   presentCar(car: Car): Promise<Car> {
@@ -102,6 +102,7 @@ export function mapCarDriverSummary(
 export function mapCarRow(
   row: CarRow & { pricing?: CarPricingRow | null },
   driverRow?: DriverRow | null,
+  pendingPricing: CarPricing | null = null,
 ): Car {
   const pricing = row.pricing ?? EMPTY_CAR_PRICING;
 
@@ -125,6 +126,7 @@ export function mapCarRow(
     feeXToY: pricing.feeXToY,
     feeYToZ: pricing.feeYToZ,
     feeAboveZ: pricing.feeAboveZ,
+    pendingPricing,
     deletedAt: row.deletedAt ? toIsoTimestamp(row.deletedAt) : null,
     createdAt: toIsoTimestamp(row.createdAt),
     updatedAt: toIsoTimestamp(row.updatedAt),
@@ -146,6 +148,44 @@ export async function presentCar(
       imageUrl: await imageUrls.signStored(car.driver.imageUrl),
     },
   };
+}
+
+async function loadCar(
+  tx: TenantTransaction,
+  where: SQL | undefined,
+): Promise<Car | null> {
+  const [row] = await tx
+    .select({
+      car: cars,
+      pricing: carPricing,
+      driver: drivers,
+      pendingPayload: mqttPendingCommands.payload,
+    })
+    .from(cars)
+    .leftJoin(carPricing, eq(carPricing.carId, cars.id))
+    .leftJoin(drivers, eq(drivers.id, cars.driverId))
+    .leftJoin(
+      mqttPendingCommands,
+      and(
+        eq(mqttPendingCommands.carId, cars.id),
+        eq(mqttPendingCommands.kind, MqttPendingCommandKind.FUEL_CONFIG),
+      ),
+    )
+    .where(where)
+    .limit(1);
+
+  if (!row) {
+    return null;
+  }
+
+  const pendingPricing =
+    (row.pendingPayload as { pricing?: CarPricing } | null)?.pricing ?? null;
+
+  return mapCarRow(
+    { ...row.car, pricing: row.pricing },
+    row.driver,
+    pendingPricing,
+  );
 }
 
 /** Hide firmware identity from company-facing (external) API responses. */

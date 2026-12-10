@@ -25,6 +25,7 @@ import type {
   CarMqttCredentials,
   CarOutputCommandResult,
   PaginatedResult,
+  UpdateCarPricingResult,
 } from '@fuel-carrier/shared-types';
 import { UserRole } from '@fuel-carrier/shared-types';
 import {
@@ -292,13 +293,16 @@ export class ExternalCarsController {
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateCarPricingDtoSchema))
     dto: UpdateCarPricingDto,
-  ): Promise<Car> {
-    const car = await this.carsService.updatePricing(
+  ): Promise<UpdateCarPricingResult> {
+    const result = await this.carsService.updatePricing(
       tenantContextFromSession(user),
       id,
       dto,
     );
-    return redactFirmwareIdentity(car);
+    return {
+      car: redactFirmwareIdentity(result.car),
+      awaitingTruckAck: result.awaitingTruckAck,
+    };
   }
 
   @Patch(':id')
