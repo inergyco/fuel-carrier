@@ -9,4 +9,4 @@ export const carDetailActionRowClassName =
   'flex w-full flex-col gap-2 md:flex-row md:flex-wrap md:justify-end'
 
 export const carDetailDriverChipClassName =
-  'inline-flex w-full max-w-full items-center gap-2 rounded-lg border border-base-content/10 bg-base-100/40 px-3 py-2 text-sm sm:w-fit'
+  'inline-flex w-fit max-w-full items-center gap-2 rounded-lg border border-base-content/10 bg-base-100/40 px-3 py-2 text-sm'

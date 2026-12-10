@@ -40,7 +40,7 @@ export function CarLivenessStatus({
       role="status"
       aria-live="polite"
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 text-sm',
+        'inline-flex shrink-0 items-center gap-1.5 border-s border-base-content/10 ps-2 text-sm',
         isLive ? 'text-success' : 'text-base-content/40',
       )}
     >
@@ -57,7 +57,10 @@ export function CarLivenessStatus({
 }
 
 export const CarLivenessStatusSkeleton = () => (
-  <span aria-hidden className="inline-flex shrink-0 items-center gap-1.5">
+  <span
+    aria-hidden
+    className="inline-flex shrink-0 items-center gap-1.5 border-s border-base-content/10 ps-2"
+  >
     <Skeleton className="size-1.5 shrink-0 rounded-full" />
     <Skeleton className="h-4 w-14" />
   </span>

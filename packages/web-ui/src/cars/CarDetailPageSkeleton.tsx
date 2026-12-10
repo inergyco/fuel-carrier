@@ -18,7 +18,7 @@ export function CarDetailPageSkeleton({
       <div className={cn(carDetailDriverChipClassName, 'mb-6 py-1 pe-1')}>
         <Skeleton className="size-4 shrink-0 rounded-full" />
         <Skeleton className="h-4 w-12 shrink-0" />
-        <Skeleton className="h-4 min-w-0 flex-1 sm:w-24 sm:flex-none" />
+        <Skeleton className="h-4 w-24 shrink-0" />
         <CarLivenessStatusSkeleton />
         <Skeleton className="size-11 shrink-0 rounded-lg" />
       </div>

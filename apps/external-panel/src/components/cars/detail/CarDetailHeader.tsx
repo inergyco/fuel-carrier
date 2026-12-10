@@ -77,7 +77,7 @@ export function CarDetailHeader({
           strokeWidth={ICON_STROKE_WIDTH}
           aria-hidden
         />
-        <span className="min-w-0 flex-1 truncate">
+        <span className="min-w-0 truncate">
           <span className="text-base-content/45">
             {LL.externalPanel.cars.driver()}:{" "}
           </span>
