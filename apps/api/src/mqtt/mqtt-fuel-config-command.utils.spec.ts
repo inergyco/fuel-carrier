@@ -1,4 +1,7 @@
-import { CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS } from '@fuel-carrier/shared-types';
+import {
+  CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
+  CAR_FUEL_CONFIG_INT_MAX,
+} from '@fuel-carrier/shared-types';
 import type { CarPricing } from '@fuel-carrier/shared-types';
 import {
   buildFuelConfigCommandPayload,
@@ -82,7 +85,7 @@ describe('mqtt-fuel-config-command.utils', () => {
     const outOfRange = toCarFuelConfig({
       ...pricing,
       feeUpToX: 10.5,
-      feeThresholdZ: 10_001,
+      feeThresholdZ: CAR_FUEL_CONFIG_INT_MAX + 1,
     });
     expect(outOfRange).toEqual({
       fields: [
@@ -107,7 +110,12 @@ describe('mqtt-fuel-config-command.utils', () => {
         fuelConfig: {
           pricePerLiter: 5000,
           wage: [250, 350, 350, 350],
-          volumeThresholdLiters: [10, 50, 100, 40_000],
+          volumeThresholdLiters: [
+            10,
+            50,
+            100,
+            CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
+          ],
         },
         message: 'programmed and verified',
         deviceTime: '2026-11-13T18:05:00+03:30',
@@ -123,7 +131,12 @@ describe('mqtt-fuel-config-command.utils', () => {
       fuelConfig: {
         pricePerLiter: 5000,
         wage: [250, 350, 350, 350],
-        volumeThresholdLiters: [10, 50, 100, 40_000],
+        volumeThresholdLiters: [
+          10,
+          50,
+          100,
+          CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
+        ],
       },
       deviceTime: '2026-11-13T18:05:00+03:30',
     });
