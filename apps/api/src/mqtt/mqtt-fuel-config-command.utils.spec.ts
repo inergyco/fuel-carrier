@@ -69,6 +69,13 @@ describe('mqtt-fuel-config-command.utils', () => {
         commandId: 42,
       }),
     ).toThrow();
+    expect(() =>
+      buildFuelConfigCommandPayload({
+        identity: { companyCode: 'COMPANY_001', deviceId: 'TRUCK_12' },
+        fuelConfig: mapped.fuelConfig,
+        commandId: 45,
+      }),
+    ).toThrow();
   });
 
   it('rejects pricing the truck cannot store', () => {

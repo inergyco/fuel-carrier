@@ -49,10 +49,7 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
 {
   protected readonly logger: Logger;
   private readonly timeoutMs: number;
-  private readonly pendingByCommandId = new Map<
-    number,
-    PendingMqttAck<TEvent>
-  >();
+  private readonly pendingByKey = new Map<string, PendingMqttAck<TEvent>>();
   private ackSubscriber: Redis | null = null;
 
   constructor(
@@ -105,13 +102,17 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
     carId: string;
     commandId: number;
   }): Promise<TEvent> {
+    const key = pendingAckKey(options.carId, options.commandId);
+
     return new Promise((resolve, reject) => {
+      this._dropPending(key, this.ack.cancelledMessage);
+
       const timer = setTimeout(() => {
-        this.pendingByCommandId.delete(options.commandId);
+        this.pendingByKey.delete(key);
         reject(new Error(this.ack.timeoutMessage));
       }, this.timeoutMs);
 
-      this.pendingByCommandId.set(options.commandId, {
+      this.pendingByKey.set(key, {
         carId: options.carId,
         resolve,
         reject,
@@ -120,15 +121,11 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
     });
   }
 
-  protected cancelPending(commandId: number): void {
-    const pending = this.pendingByCommandId.get(commandId);
-    if (!pending) {
-      return;
-    }
-
-    clearTimeout(pending.timer);
-    this.pendingByCommandId.delete(commandId);
-    pending.reject(new Error(this.ack.cancelledMessage));
+  protected cancelPending(options: { carId: string; commandId: number }): void {
+    this._dropPending(
+      pendingAckKey(options.carId, options.commandId),
+      this.ack.cancelledMessage,
+    );
   }
 
   private async _handleBrokerMessage(
@@ -163,20 +160,28 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
       return;
     }
 
-    const pending = this.pendingByCommandId.get(event.commandId);
+    const key = pendingAckKey(event.carId, event.commandId);
+    const pending = this.pendingByKey.get(key);
     if (!pending) {
       return;
     }
 
-    if (pending.carId !== event.carId) {
-      this.logger.warn(
-        `Ignoring ${this.ack.label} commandId=${event.commandId}: car mismatch`,
-      );
+    clearTimeout(pending.timer);
+    this.pendingByKey.delete(key);
+    pending.resolve(event);
+  }
+
+  private _dropPending(key: string, message: string): void {
+    const pending = this.pendingByKey.get(key);
+    if (!pending) {
       return;
     }
 
     clearTimeout(pending.timer);
-    this.pendingByCommandId.delete(event.commandId);
-    pending.resolve(event);
+    this.pendingByKey.delete(key);
+    pending.reject(new Error(message));
   }
 }
+
+const pendingAckKey = (carId: string, commandId: number) =>
+  `${carId}:${commandId}`;

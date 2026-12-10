@@ -96,7 +96,7 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
     try {
       await this.broker.publish(topic, body, { qos: 2 });
     } catch (error) {
-      this.cancelPending(commandId);
+      this.cancelPending({ carId, commandId });
       this.logger.error(
         `Failed to publish fueling command ${commandId} for car ${carId}`,
         error instanceof Error ? error.stack : undefined,

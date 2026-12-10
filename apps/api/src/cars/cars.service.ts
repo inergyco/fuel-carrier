@@ -387,8 +387,12 @@ export class CarsService {
         })
       : null;
 
+    if (fuelConfigCommand) {
+      await this.fuelConfigCommandService.publishFuelConfig(fuelConfigCommand);
+    }
+
     try {
-      const car = await this.tenantDb.run(context, async (tx) => {
+      return await this.tenantDb.run(context, async (tx) => {
         const existing = await this.carsReader.getById(tx, id);
         const pricingColumns = toCarPricingColumns(dto);
 
@@ -426,14 +430,6 @@ export class CarsService {
 
         return updated;
       });
-
-      if (fuelConfigCommand) {
-        await this.fuelConfigCommandService.publishFuelConfig(
-          fuelConfigCommand,
-        );
-      }
-
-      return car;
     } catch (error) {
       rethrowPostgresError(error, CAR_POSTGRES_MAPPINGS);
     }

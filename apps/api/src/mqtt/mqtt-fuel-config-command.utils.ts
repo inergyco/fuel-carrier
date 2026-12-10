@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import {
+  CAR_FUELING_COMMAND_ID,
   CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
   CAR_FUEL_CONFIG_INT_MAX,
   CAR_FUEL_CONFIG_INT_MIN,
@@ -20,8 +21,12 @@ const FUEL_CONFIG_ACK_TOPIC =
 
 const MAX_UINT32 = 0xffff_ffff;
 
-/** GPIO samples use these ids; fuel-config must not (SDD §19). */
-const RESERVED_FUEL_CONFIG_COMMAND_IDS = new Set([42, 43]);
+/** GPIO samples and the fueling command use these ids; fuel-config must not. */
+const RESERVED_FUEL_CONFIG_COMMAND_IDS = new Set([
+  42,
+  43,
+  CAR_FUELING_COMMAND_ID,
+]);
 
 const wholeNumberInRange = z
   .number()
@@ -242,7 +247,7 @@ export function isFuelConfigAckTopic(topic: string): boolean {
   return FUEL_CONFIG_ACK_TOPIC.test(topic);
 }
 
-/** Random uint32 command id, skipping the ids reserved for GPIO. */
+/** Random uint32 command id, skipping ids reserved for other commands. */
 export function nextFuelConfigCommandId(): number {
   let commandId = randomInt(0, MAX_UINT32 + 1);
   while (RESERVED_FUEL_CONFIG_COMMAND_IDS.has(commandId)) {

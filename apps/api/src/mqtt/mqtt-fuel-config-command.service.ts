@@ -75,7 +75,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
 
   /**
    * Resolve the truck command once: firmware identity, numeric ranges, and
-   * broker connectivity. Call this before the pricing row is stored.
+   * broker connectivity. The pricing row is stored only after a success ack.
    */
   async prepareFuelConfig(options: {
     context: TenantContext;
@@ -108,7 +108,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
     try {
       await this.broker.publish(topic, body, { qos: 2 });
     } catch (error) {
-      this.cancelPending(commandId);
+      this.cancelPending({ carId: car.id, commandId });
       this.logger.error(
         `Failed to publish fuel-config command ${commandId} for car ${car.id}`,
         error instanceof Error ? error.stack : undefined,

@@ -1,6 +1,6 @@
-import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import {
+  CAR_FUELING_COMMAND_ID,
   CarFuelingActions,
   type CarFuelingAction,
   type CarFuelingCommandResult,
@@ -9,8 +9,6 @@ import type { MqttDeviceIdentity } from './mqtt-output-command.utils';
 
 const FUELING_ACK_TOPIC =
   /^telemetry\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/fueling-ack$/i;
-
-const MAX_UINT32 = 0xffff_ffff;
 
 const fuelingCommandPayloadSchema = z.object({
   version: z.literal(1),
@@ -21,7 +19,7 @@ const fuelingCommandPayloadSchema = z.object({
     deviceId: z.string().min(1),
   }),
   command: z.object({
-    commandId: z.number().int().min(0).max(MAX_UINT32),
+    commandId: z.literal(45),
     action: z.enum([CarFuelingActions.ENABLE, CarFuelingActions.DISABLE]),
   }),
 });
@@ -42,9 +40,15 @@ const fuelingAckPayloadSchema = z.object({
   deviceTime: z.string().optional(),
 });
 
-export type MqttFuelingCommandPayload = z.infer<
-  typeof fuelingCommandPayloadSchema
->;
+export type MqttFuelingCommandPayload = {
+  version: 1;
+  company: { id: string };
+  device: { deviceId: string };
+  command: {
+    commandId: typeof CAR_FUELING_COMMAND_ID;
+    action: CarFuelingAction;
+  };
+};
 
 export type ParsedFuelingAck = CarFuelingCommandResult & {
   carId: string;
@@ -54,17 +58,19 @@ export type ParsedFuelingAck = CarFuelingCommandResult & {
 export function buildFuelingCommandPayload(options: {
   identity: MqttDeviceIdentity;
   action: CarFuelingAction;
-  commandId?: number;
 }): MqttFuelingCommandPayload {
-  return fuelingCommandPayloadSchema.parse({
+  const payload: MqttFuelingCommandPayload = {
     version: 1,
     company: { id: options.identity.companyCode },
     device: { deviceId: options.identity.deviceId },
     command: {
-      commandId: options.commandId ?? nextFuelingCommandId(),
+      commandId: CAR_FUELING_COMMAND_ID,
       action: options.action,
     },
-  });
+  };
+
+  fuelingCommandPayloadSchema.parse(payload);
+  return payload;
 }
 
 /** Parse a device `fueling-ack` MQTT message. */
@@ -115,9 +121,4 @@ export function parseFuelingAckCarId(topic: string): string | null {
 
 export function isFuelingAckTopic(topic: string): boolean {
   return FUELING_ACK_TOPIC.test(topic);
-}
-
-/** Random uint32 command id for fueling-system commands. */
-export function nextFuelingCommandId(): number {
-  return randomInt(0, MAX_UINT32 + 1);
 }

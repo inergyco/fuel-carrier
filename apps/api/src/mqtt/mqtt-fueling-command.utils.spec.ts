@@ -8,11 +8,10 @@ import {
 const CAR_ID = '04543c49-a0df-4816-abad-884b5928983e';
 
 describe('mqtt-fueling-command.utils', () => {
-  it('builds an enable command payload with device identity', () => {
+  it('builds an enable command payload with command id 45', () => {
     const payload = buildFuelingCommandPayload({
       identity: { companyCode: 'COMPANY_001', deviceId: 'TRUCK_12' },
       action: 'enable',
-      commandId: 45,
     });
 
     expect(payload).toEqual({

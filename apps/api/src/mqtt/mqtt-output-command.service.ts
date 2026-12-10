@@ -134,7 +134,7 @@ export class MqttOutputCommandService extends MqttAckCommandService<MqttOutputAc
       // Only this HTTP-handling instance publishes — one MQTT signal.
       await this.broker.publish(topic, body, { qos: 2 });
     } catch (error) {
-      this.cancelPending(commandId);
+      this.cancelPending({ carId, commandId });
       this.logger.error(
         `Failed to publish output command ${commandId} for car ${carId}`,
         error instanceof Error ? error.stack : undefined,
