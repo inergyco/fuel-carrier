@@ -79,7 +79,7 @@ export class MqttTelemetrySubscriber implements OnModuleInit {
     const body = JSON.stringify(ack);
 
     try {
-      await this.broker.publish(ackTopic, body, { qos: 2 });
+      await this.broker.publish(ackTopic, body);
     } catch (error) {
       this.logger.error(
         `Failed to publish ACK on ${ackTopic}`,

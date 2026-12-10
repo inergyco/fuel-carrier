@@ -112,7 +112,6 @@ export class MqttFuelingCommandService extends MqttAckCommandService<MqttFueling
       await this.broker.publish(
         buildMqttFuelingCommandTopic(carId),
         JSON.stringify(payload),
-        { qos: 2 },
       );
     } catch (error) {
       this.removeWait(pendingAckKey(carId, commandId));

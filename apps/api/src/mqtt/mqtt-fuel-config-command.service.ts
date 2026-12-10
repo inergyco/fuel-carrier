@@ -134,7 +134,6 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
       await this.broker.publish(
         buildMqttFuelConfigCommandTopic(car.id),
         JSON.stringify(payload),
-        { qos: 2 },
       );
     } catch (error) {
       this.removeWait(pendingAckKey(car.id, commandId));

@@ -10,6 +10,9 @@ import { buildMqttSharedSubscribeTopic } from './mqtt-secret.utils';
 
 type MessageHandler = (topic: string, payload: Buffer) => void | Promise<void>;
 
+/** Exactly-once delivery for device commands and telemetry ACKs. */
+const MQTT_PUBLISH_QOS = 2;
+
 /**
  * Single shared MQTT connection for the API process.
  * Telemetry ingest uses a `$share` group (one instance per message).
@@ -119,13 +122,18 @@ export class MqttBrokerService implements OnModuleInit, OnModuleDestroy {
     }
 
     await new Promise<void>((resolve, reject) => {
-      this.client?.publish(topic, payload, options, (error) => {
-        if (error) {
-          reject(error);
-          return;
-        }
-        resolve();
-      });
+      this.client?.publish(
+        topic,
+        payload,
+        { qos: MQTT_PUBLISH_QOS, ...options },
+        (error) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          resolve();
+        },
+      );
     });
   }
 }

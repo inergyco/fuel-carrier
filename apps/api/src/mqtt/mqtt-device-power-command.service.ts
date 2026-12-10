@@ -150,7 +150,6 @@ export class MqttDevicePowerCommandService extends MqttAckCommandService<MqttOut
       await this.broker.publish(
         buildMqttOutputCommandTopic(carId),
         JSON.stringify(payload),
-        { qos: 2 },
       );
     } catch (error) {
       this.removeWait(pendingAckKey(carId, commandId));
