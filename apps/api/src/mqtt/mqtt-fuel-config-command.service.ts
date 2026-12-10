@@ -135,7 +135,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
         { qos: 2 },
       );
     } catch (error) {
-      this._takePending(pendingAckKey(car.id, commandId));
+      this.removeWait(pendingAckKey(car.id, commandId));
       await this.pendingCommands.remove({
         context,
         carId: car.id,

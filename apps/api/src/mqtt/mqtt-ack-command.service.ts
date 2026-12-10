@@ -81,7 +81,7 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
 
   async onModuleDestroy(): Promise<void> {
     for (const key of this.pendingByKey.keys()) {
-      this._takePending(key)?.reject(new Error(this.ack.cancelledMessage));
+      this.removeWait(key)?.reject(new Error(this.ack.cancelledMessage));
     }
 
     if (!this.ackSubscriber) {
@@ -109,11 +109,11 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
     commandId: number;
   }): Promise<TEvent> {
     const key = pendingAckKey(options.carId, options.commandId);
-    this._takePending(key)?.reject(new Error(this.ack.cancelledMessage));
+    this.removeWait(key)?.reject(new Error(this.ack.cancelledMessage));
 
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        this._takePending(key)?.reject(new Error(this.ack.timeoutMessage));
+        this.removeWait(key)?.reject(new Error(this.ack.timeoutMessage));
       }, this.timeoutMs);
       this.pendingByKey.set(key, { resolve, reject, timer });
     });
@@ -171,12 +171,12 @@ export abstract class MqttAckCommandService<TEvent extends MqttAckEvent>
       return;
     }
 
-    this._takePending(pendingAckKey(event.carId, event.commandId))?.resolve(
+    this.removeWait(pendingAckKey(event.carId, event.commandId))?.resolve(
       event,
     );
   }
 
-  protected _takePending(key: string): PendingMqttAck<TEvent> | undefined {
+  protected removeWait(key: string): PendingMqttAck<TEvent> | undefined {
     const pending = this.pendingByKey.get(key);
     if (!pending) {
       return undefined;
