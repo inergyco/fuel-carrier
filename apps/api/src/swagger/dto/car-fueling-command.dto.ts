@@ -12,9 +12,9 @@ export class CarFuelingCommandRequestDto {
 export class CarFuelingPinsDto {
   @ApiProperty({
     example: true,
-    description: 'Current GPIO22 level. true means the fueling system is on.',
+    description: 'Current GPIO19 level. true means the fueling system is on.',
   })
-  gpio22!: boolean;
+  gpio19!: boolean;
 }
 
 export class CarFuelingCommandResultDto {

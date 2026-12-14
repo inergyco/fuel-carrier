@@ -33,7 +33,7 @@ const fuelingAckPayloadSchema = z.object({
   action: z.enum([CarFuelingActions.ENABLE, CarFuelingActions.DISABLE]),
   pins: z
     .object({
-      gpio22: z.boolean(),
+      gpio19: z.boolean(),
     })
     .optional(),
   message: z.string(),

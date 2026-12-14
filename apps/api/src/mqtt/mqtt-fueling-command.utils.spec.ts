@@ -33,7 +33,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: 45,
         action: 'enable',
-        pins: { gpio22: true },
+        pins: { gpio19: true },
         message: 'output enabled',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -47,7 +47,7 @@ describe('mqtt-fueling-command.utils', () => {
       action: 'enable',
       commandId: 45,
       message: 'output enabled',
-      pins: { gpio22: true },
+      pins: { gpio19: true },
       deviceTime: '2026-12-10T14:30:00+03:30',
     });
   });
@@ -62,7 +62,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: 45,
         action: 'disable',
-        pins: { gpio22: false },
+        pins: { gpio19: false },
         message: 'output disabled',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -71,7 +71,7 @@ describe('mqtt-fueling-command.utils', () => {
     expect(ack).toMatchObject({
       success: true,
       action: 'disable',
-      pins: { gpio22: false },
+      pins: { gpio19: false },
       message: 'output disabled',
     });
   });
@@ -86,7 +86,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: 45,
         action: 'enable',
-        pins: { gpio22: false },
+        pins: { gpio19: false },
         message: 'identity mismatch',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -95,7 +95,7 @@ describe('mqtt-fueling-command.utils', () => {
     expect(ack).toMatchObject({
       success: false,
       action: 'enable',
-      pins: { gpio22: false },
+      pins: { gpio19: false },
       message: 'identity mismatch',
     });
   });

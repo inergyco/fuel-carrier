@@ -8,7 +8,7 @@ describe('mqtt-fueling-ack.redis', () => {
       action: 'enable' as const,
       commandId: 45,
       message: 'identity mismatch',
-      pins: { gpio22: false },
+      pins: { gpio19: false },
       deviceTime: '2026-12-10T14:30:00+03:30',
     };
 
