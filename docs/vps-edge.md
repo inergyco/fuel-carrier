@@ -89,7 +89,7 @@ Templates:
 - [`infra/nginx/fuel-carrier-internal.conf`](../infra/nginx/fuel-carrier-internal.conf)
 - [`infra/nginx/fuel-carrier-default-deny.conf`](../infra/nginx/fuel-carrier-default-deny.conf)
 - [`infra/nginx/snippets/spa-security-headers.conf`](../infra/nginx/snippets/spa-security-headers.conf) — HSTS / CSP / frame denial / nosniff for SPA `location /`
-- [`infra/nginx/snippets/openfreemap-proxy.conf`](../infra/nginx/snippets/openfreemap-proxy.conf) — same-origin `/ofm/` reverse proxy for MapLibre basemaps
+- [`infra/nginx/snippets/openfreemap-proxy.conf`](../infra/nginx/snippets/openfreemap-proxy.conf) — same-origin `/ofm/` reverse proxy for MapLibre basemaps (IPv4-only upstream resolve)
 
 Local Vite mirrors that path: panel `server.proxy['/ofm']` targets the matching production host so `/ofm/styles/...` works in development.
 
@@ -101,6 +101,7 @@ sudo cp "$REPO"/infra/nginx/fuel-carrier-api-upstream.conf \
   /etc/nginx/conf.d/fuel-carrier-api-upstream.conf
 sudo cp "$REPO"/infra/nginx/snippets/spa-security-headers.conf \
   /etc/nginx/snippets/fuel-carrier-spa-security-headers.conf
+# Destination name must match the `include` in the panel vhosts.
 sudo cp "$REPO"/infra/nginx/snippets/openfreemap-proxy.conf \
   /etc/nginx/snippets/fuel-carrier-openfreemap-proxy.conf
 sudo cp "$REPO"/infra/nginx/fuel-carrier-*.conf /etc/nginx/sites-available/
@@ -114,12 +115,30 @@ sudo ln -sf /etc/nginx/sites-available/fuel-carrier-default-deny \
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-After reload, confirm SPA headers (not `/api/`):
+If a live host already `include`s `/etc/nginx/snippets/openfreemap-proxy.conf` (no `fuel-carrier-` prefix), copy to that path instead — or update the vhost `include` to match.
+
+After reload, confirm SPA headers (not `/api/`) and the map proxy:
 
 ```bash
 curl -sSI https://mobile-fueling.inergy.ir/ | tr -d '\r' | grep -Ei 'strict-transport|x-frame|x-content-type|content-security|referrer-policy'
 curl -sSI https://mobile-fueling-admin.inergy.ir/ | tr -d '\r' | grep -Ei 'strict-transport|x-frame|x-content-type|content-security|referrer-policy'
+curl -sSI --max-time 15 https://mobile-fueling.inergy.ir/ofm/styles/dark | head -n5
+curl -sSI --max-time 15 https://mobile-fueling-admin.inergy.ir/ofm/styles/dark | head -n5
 ```
+
+### `/ofm/` pending or timing out
+
+Symptom: browser `GET /ofm/styles/dark` stays pending, while on the VPS
+`curl -sSI https://tiles.openfreemap.org/styles/dark` returns `200`.
+
+Cause: broken/partial IPv6 — nginx prefers AAAA and hangs; `curl` may still succeed via IPv4. Confirm with:
+
+```bash
+curl -4 -sSI --max-time 5 https://tiles.openfreemap.org/styles/dark | head -n1
+curl -6 -sSI --max-time 5 https://tiles.openfreemap.org/styles/dark | head -n1
+```
+
+Fix: keep the checked-in snippet (resolver `ipv6=off` + variable `proxy_pass`). It expects systemd-resolved at `127.0.0.53`; if that is absent, point `resolver` at the host’s real recursive DNS.
 
 First-time TLS (both names, one lineage):
 

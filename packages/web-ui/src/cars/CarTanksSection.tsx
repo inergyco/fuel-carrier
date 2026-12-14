@@ -1,5 +1,9 @@
 import { getTotalTankCapacityLiters } from '@fuel-carrier/shared-types'
 import { api } from '../api/index'
+import {
+  formatFillPercent,
+  getFuelFillPercent,
+} from '../dashboard/car-card/car-card-utils'
 import { useCarTelemetryLive } from '../map/useCarTelemetryLive'
 import {
   distributeRemainFuel,
@@ -55,11 +59,11 @@ export function CarTanksSection({
       ? distributeRemainFuel(telemetry.remainFuel, tankCount, capacity)
       : Array.from({ length: tankCount }, () => 0)
   const totalCapacity = getTotalTankCapacityLiters(tankCount, capacity)
-  const remainFuel = telemetry?.remainFuel ?? 0
-  const fillPercent =
-    telemetry?.remainFuel != null
-      ? Math.min(100, Math.round((remainFuel / totalCapacity) * 100))
+  const remainFuel =
+    telemetry?.remainFuel != null && Number.isFinite(telemetry.remainFuel)
+      ? Math.max(0, telemetry.remainFuel)
       : null
+  const fillPercent = getFuelFillPercent(remainFuel, totalCapacity)
 
   return (
     <FuelTruckDiagram
@@ -76,14 +80,14 @@ export function CarTanksSection({
           <MetricCell
             label={captionBeforeColon(labels.remainFuel({ volume: '' }))}
             value={
-              telemetry?.remainFuel != null
-                ? `${formatVolume(telemetry.remainFuel)} ${unitLabel}`
+              remainFuel != null
+                ? `${formatVolume(remainFuel)} ${unitLabel}`
                 : labels.remainFuelUnknown()
             }
           />
           <MetricCell
             label={labels.fillLevel()}
-            value={fillPercent != null ? `${fillPercent}%` : '—'}
+            value={fillPercent != null ? formatFillPercent(fillPercent) : '—'}
           />
         </MetricColumn>
       }
