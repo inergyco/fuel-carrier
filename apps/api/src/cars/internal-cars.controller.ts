@@ -188,7 +188,7 @@ export class InternalCarsController {
   @Post(':id/fueling')
   @ApiOperation({
     summary:
-      'Turn the truck fueling system on or off (GPIO19) via MQTT and wait for device ACK',
+      'Turn the truck fueling system on or off (GPIO22) via MQTT and wait for device ACK',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiBody({ type: CarFuelingCommandRequestDto })

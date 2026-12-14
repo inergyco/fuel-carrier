@@ -9,7 +9,7 @@ import {
 const CAR_ID = '04543c49-a0df-4816-abad-884b5928983e';
 
 describe('mqtt-fueling-command.utils', () => {
-  it('builds an enable command payload with command id 19', () => {
+  it('builds an enable command payload with command id 22', () => {
     const payload = buildFuelingCommandPayload({
       identity: { companyCode: 'COMPANY_001', deviceId: 'TRUCK_12' },
       action: 'enable',
@@ -34,7 +34,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: CAR_FUELING_COMMAND_ID,
         action: 'enable',
-        pins: { gpio19: true },
+        pins: { gpio22: true },
         message: 'output enabled',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -48,7 +48,7 @@ describe('mqtt-fueling-command.utils', () => {
       action: 'enable',
       commandId: CAR_FUELING_COMMAND_ID,
       message: 'output enabled',
-      pins: { gpio19: true },
+      pins: { gpio22: true },
       deviceTime: '2026-12-10T14:30:00+03:30',
     });
   });
@@ -63,7 +63,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: CAR_FUELING_COMMAND_ID,
         action: 'disable',
-        pins: { gpio19: false },
+        pins: { gpio22: false },
         message: 'output disabled',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -72,7 +72,7 @@ describe('mqtt-fueling-command.utils', () => {
     expect(ack).toMatchObject({
       success: true,
       action: 'disable',
-      pins: { gpio19: false },
+      pins: { gpio22: false },
       message: 'output disabled',
     });
   });
@@ -87,7 +87,7 @@ describe('mqtt-fueling-command.utils', () => {
         deviceId: 'TRUCK_12',
         commandId: CAR_FUELING_COMMAND_ID,
         action: 'enable',
-        pins: { gpio19: false },
+        pins: { gpio22: false },
         message: 'identity mismatch',
         deviceTime: '2026-12-10T14:30:00+03:30',
       }),
@@ -96,7 +96,7 @@ describe('mqtt-fueling-command.utils', () => {
     expect(ack).toMatchObject({
       success: false,
       action: 'enable',
-      pins: { gpio19: false },
+      pins: { gpio22: false },
       message: 'identity mismatch',
     });
   });

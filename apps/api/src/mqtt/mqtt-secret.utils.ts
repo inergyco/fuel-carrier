@@ -54,7 +54,7 @@ export function buildMqttFuelConfigCommandTopic(carId: string): string {
   return `command/${carId}/fuel-config`;
 }
 
-/** Exact topic for fueling-system enable/disable commands (GPIO19). */
+/** Exact topic for fueling-system enable/disable commands (GPIO22). */
 export function buildMqttFuelingCommandTopic(carId: string): string {
   return `command/${carId}/fueling`;
 }

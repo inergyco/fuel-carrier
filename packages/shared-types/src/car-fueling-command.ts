@@ -8,15 +8,15 @@ export type CarFuelingAction =
   (typeof CarFuelingActions)[keyof typeof CarFuelingActions];
 
 /** Enable and disable always use this id. */
-export const CAR_FUELING_COMMAND_ID = 19;
+export const CAR_FUELING_COMMAND_ID = 22;
 
 export type CarFuelingCommandRequest = {
   action: CarFuelingAction;
 };
 
-/** Live GPIO19 level reported by the truck. `true` means the pin is active. */
+/** Live GPIO22 level reported by the truck. `true` means the pin is active. */
 export type CarFuelingPins = {
-  gpio19: boolean;
+  gpio22: boolean;
 };
 
 /** Result after the truck replies on `telemetry/<uuid>/fueling-ack`. */
