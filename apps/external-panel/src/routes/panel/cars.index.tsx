@@ -16,13 +16,19 @@ import {
   QueryErrorState,
   ResourceListToolbar,
 } from '@fuel-carrier/web-ui/ui'
+import {
+  CarMqttCredentialsModals,
+  useCarMqttCredentials,
+} from '@fuel-carrier/web-ui/cars'
 import { CarFormModal } from '../../components/cars/CarFormModal'
 import { CarCustodyActions } from '../../components/cars/CarCustodyActions'
 import { CarCustodyPickerSession } from '../../components/cars/CarCustodyPickerSession'
-import { CarMqttCredentialsModals } from '../../components/cars/CarMqttCredentialsModals'
+import {
+  getCarMqttModalsLabels,
+  getCarMqttToastLabels,
+} from '../../components/cars/carMqttCredentialsLabels'
 import { CarsCardList } from '../../components/cars/CarsCardList'
 import { useCarCustody } from '../../components/cars/useCarCustody'
-import { useCarMqttCredentials } from '../../components/cars/useCarMqttCredentials'
 import { CARS_PAGE_SIZE, useCars } from '../../components/cars/useCars'
 
 export const Route = createFileRoute('/panel/cars/')({
@@ -35,7 +41,9 @@ function CarsPage() {
   const { user } = Route.useRouteContext()
   const canManage = isCompanyUserAdmin(user)
   const cars = useCars()
-  const mqtt = useCarMqttCredentials()
+  const mqtt = useCarMqttCredentials({
+    labels: getCarMqttToastLabels(LL),
+  })
   const custody = useCarCustody()
   const telemetryQuery = useCarTelemetryLive(api)
   const result = cars.carsQuery.data
@@ -202,6 +210,7 @@ function CarsPage() {
         <CarMqttCredentialsModals
           target={mqtt.mqttTarget}
           credentials={mqtt.mqttCredentials}
+          labels={getCarMqttModalsLabels(LL)}
           mutation={mqtt.mqttMutation}
           onCloseConfirm={mqtt.closeMqttConfirm}
           onCloseCredentials={mqtt.closeMqttCredentials}

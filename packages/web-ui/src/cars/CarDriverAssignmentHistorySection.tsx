@@ -2,7 +2,7 @@ import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   carDriverAssignmentKeys,
   fetchCarDriverAssignments,
-} from "./car-driver-assignments";
+} from "./api";
 import { useQuery } from "../query";
 import { Avatar } from "../ui/Avatar";
 import { Pagination } from "../ui/Pagination";

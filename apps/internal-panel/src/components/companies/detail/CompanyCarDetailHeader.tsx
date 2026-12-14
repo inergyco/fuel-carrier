@@ -5,9 +5,11 @@ import {
   CarFirmwareIdentityModal,
   CarFuelingToggle,
   CarLivenessStatus,
+  CarMqttCredentialsModals,
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
+  useCarMqttCredentials,
   useCarPricingSave,
 } from "@fuel-carrier/web-ui/cars";
 import {
@@ -30,12 +32,14 @@ import {
 } from "@fuel-carrier/web-ui/ui";
 import { cn } from "@fuel-carrier/web-ui/utils";
 import { Link } from "@tanstack/react-router";
-import { CarMqttCredentialsModals } from "./CarMqttCredentialsModals";
 import { CarCustodyActions } from "./custody/CarCustodyActions";
 import type { CompanyCarCustodyApi } from "./custody/useCompanyCarCustody";
 import { carKeys, updateCarPricing } from "../../../lib/api/cars";
+import {
+  getCarMqttModalsLabels,
+  getCarMqttToastLabels,
+} from "./carMqttCredentialsLabels";
 import { useCompanyCarFirmwareIdentity } from "./useCompanyCarFirmwareIdentity";
-import { useCompanyCarMqttCredentials } from "./useCompanyCarMqttCredentials";
 
 type CompanyCarDetailHeaderProps = {
   car: Car;
@@ -47,7 +51,9 @@ export function CompanyCarDetailHeader({
   custody,
 }: CompanyCarDetailHeaderProps) {
   const { LL } = useI18nContext();
-  const mqtt = useCompanyCarMqttCredentials();
+  const mqtt = useCarMqttCredentials({
+    labels: getCarMqttToastLabels(LL),
+  });
   const firmware = useCompanyCarFirmwareIdentity(car);
   const queryClient = useQueryClient();
   const [pricingOpen, setPricingOpen] = useState(false);
@@ -239,6 +245,7 @@ export function CompanyCarDetailHeader({
       <CarMqttCredentialsModals
         target={mqtt.mqttTarget}
         credentials={mqtt.mqttCredentials}
+        labels={getCarMqttModalsLabels(LL)}
         mutation={mqtt.mqttMutation}
         onCloseConfirm={mqtt.closeMqttConfirm}
         onCloseCredentials={mqtt.closeMqttCredentials}

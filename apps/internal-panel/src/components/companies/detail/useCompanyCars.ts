@@ -1,16 +1,13 @@
 import { useState } from 'react'
-import type { Car, CarMqttCredentials, Driver } from '@fuel-carrier/shared-types'
+import type { Car, Driver } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { useCarMqttCredentials } from '@fuel-carrier/web-ui/cars'
 import { useMutation, useQuery, useQueryClient } from '@fuel-carrier/web-ui/query'
 import { useResourceListSearch, useToast } from '@fuel-carrier/web-ui/ui'
-import {
-  carKeys,
-  deleteCar,
-  fetchCars,
-  provisionCarMqttCredentials,
-} from '../../../lib/api/cars'
-import { driverKeys, fetchAllDrivers } from '../../../lib/api/drivers'
 import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
+import { carKeys, deleteCar, fetchCars } from '../../../lib/api/cars'
+import { driverKeys, fetchAllDrivers } from '../../../lib/api/drivers'
+import { getCarMqttToastLabels } from './carMqttCredentialsLabels'
 
 const EMPTY_CARS: Car[] = []
 const EMPTY_DRIVERS: Driver[] = []
@@ -32,9 +29,9 @@ export function useCompanyCars(companyId: string) {
   } = useResourceListSearch()
   const [carModal, setCarModal] = useState<EntityModalState<Car>>(null)
   const [deleteTarget, setDeleteTarget] = useState<Car | null>(null)
-  const [mqttTarget, setMqttTarget] = useState<Car | null>(null)
-  const [mqttCredentials, setMqttCredentials] =
-    useState<CarMqttCredentials | null>(null)
+  const mqtt = useCarMqttCredentials({
+    labels: getCarMqttToastLabels(LL),
+  })
 
   const listParams = {
     ...searchParams,
@@ -67,42 +64,9 @@ export function useCompanyCars(companyId: string) {
     },
   })
 
-  const mqttMutation = useMutation({
-    mutationFn: provisionCarMqttCredentials,
-    onSuccess: function onMqttCredentialsProvisioned(result) {
-      setMqttCredentials(result)
-      toast.success(
-        result.rotated
-          ? LL.internalPanel.toast.carMqttCredentialsRotated()
-          : LL.internalPanel.toast.carMqttCredentialsProvisioned(),
-      )
-    },
-    onError: function onMqttCredentialsError() {
-      toast.error(LL.internalPanel.companies.detail.mqttCredentialsFailed())
-    },
-  })
-
   async function handleChanged() {
     await queryClient.invalidateQueries({ queryKey: carKeys.all })
     await queryClient.invalidateQueries({ queryKey: driverKeys.all })
-  }
-
-  function openMqttCredentials(car: Car) {
-    mqttMutation.reset()
-    setMqttCredentials(null)
-    setMqttTarget(car)
-  }
-
-  function closeMqttConfirm() {
-    if (!mqttCredentials) {
-      setMqttTarget(null)
-    }
-  }
-
-  function closeMqttCredentials() {
-    mqttMutation.reset()
-    setMqttCredentials(null)
-    setMqttTarget(null)
   }
 
   return {
@@ -113,12 +77,12 @@ export function useCompanyCars(companyId: string) {
     setCarModal,
     deleteTarget,
     setDeleteTarget,
-    mqttTarget,
-    mqttCredentials,
-    openMqttCredentials,
-    mqttMutation,
-    closeMqttConfirm,
-    closeMqttCredentials,
+    mqttTarget: mqtt.mqttTarget,
+    mqttCredentials: mqtt.mqttCredentials,
+    openMqttCredentials: mqtt.openMqttCredentials,
+    mqttMutation: mqtt.mqttMutation,
+    closeMqttConfirm: mqtt.closeMqttConfirm,
+    closeMqttCredentials: mqtt.closeMqttCredentials,
     deleteMutation,
     handleChanged,
     handlePageChange,

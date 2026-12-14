@@ -3,7 +3,6 @@ import {
   DEFAULT_TANK_COUNT,
   type Car,
   type CarFleetStats,
-  type CarMqttCredentials,
   type PaginatedResult,
   type ResourceListParams,
   type UpdateCarPricingResult,
@@ -120,10 +119,4 @@ export async function updateCarPricing(
 
 export async function deleteCar(id: string): Promise<void> {
   await api.delete(`cars/${id}`).json();
-}
-
-export async function provisionCarMqttCredentials(
-  id: string,
-): Promise<CarMqttCredentials> {
-  return api.post(`cars/${id}/mqtt-credentials`).json<CarMqttCredentials>();
 }

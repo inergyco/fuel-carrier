@@ -1,13 +1,20 @@
 import { useState } from 'react'
 import type { Car, CarMqttCredentials } from '@fuel-carrier/shared-types'
-import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { useMutation } from '@fuel-carrier/web-ui/query'
-import { useToast } from '@fuel-carrier/web-ui/ui'
-import { provisionCarMqttCredentials } from '../../lib/api/cars'
+import { useMutation } from '../query'
+import { useToast } from '../ui'
+import { provisionCarMqttCredentials } from './api'
 
-export function useCarMqttCredentials() {
-  const { LL } = useI18nContext()
+export type CarMqttCredentialsToastLabels = {
+  rotated: () => string
+  provisioned: () => string
+  failed: () => string
+}
+
+export function useCarMqttCredentials(options: {
+  labels: CarMqttCredentialsToastLabels
+}) {
   const toast = useToast()
+  const { labels } = options
   const [mqttTarget, setMqttTarget] = useState<Car | null>(null)
   const [mqttCredentials, setMqttCredentials] =
     useState<CarMqttCredentials | null>(null)
@@ -17,13 +24,11 @@ export function useCarMqttCredentials() {
     onSuccess: function onMqttCredentialsProvisioned(result) {
       setMqttCredentials(result)
       toast.success(
-        result.rotated
-          ? LL.externalPanel.toast.carMqttCredentialsRotated()
-          : LL.externalPanel.toast.carMqttCredentialsProvisioned(),
+        result.rotated ? labels.rotated() : labels.provisioned(),
       )
     },
     onError: function onMqttCredentialsError() {
-      toast.error(LL.externalPanel.cars.mqttCredentialsFailed())
+      toast.error(labels.failed())
     },
   })
 

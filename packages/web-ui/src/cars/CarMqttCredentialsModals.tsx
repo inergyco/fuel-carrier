@@ -1,16 +1,28 @@
-import type { Car, CarMqttCredentials } from "@fuel-carrier/shared-types";
-import { useI18nContext } from "@fuel-carrier/i18n/react";
-import type { UseMutationResult } from "@fuel-carrier/web-ui/query";
-import {
-  Button,
-  ConfirmModal,
-  CopyableCredentialField,
-  Modal,
-} from "@fuel-carrier/web-ui/ui";
+import type { Car, CarMqttCredentials } from '@fuel-carrier/shared-types'
+import type { UseMutationResult } from '../query'
+import { Button, ConfirmModal, CopyableCredentialField, Modal } from '../ui'
 
-interface CarMqttCredentialsModalsProps {
+export type CarMqttCredentialsModalsLabels = {
+  confirmTitle: () => string
+  confirmDescription: (options: { licensePlate: string }) => string
+  confirm: () => string
+  cancel: () => string
+  provisioning: () => string
+  rotatedTitle: () => string
+  provisionedTitle: () => string
+  onceWarning: () => string
+  dismiss: () => string
+  username: () => string
+  password: () => string
+  topic: () => string
+  subscribeTopic: () => string
+  commandTopic: () => string
+}
+
+export type CarMqttCredentialsModalsProps = {
   target: Car | null
   credentials: CarMqttCredentials | null
+  labels: CarMqttCredentialsModalsLabels
   mutation: UseMutationResult<CarMqttCredentials, Error, string, unknown>
   onCloseConfirm: () => void
   onCloseCredentials: () => void
@@ -19,28 +31,27 @@ interface CarMqttCredentialsModalsProps {
 export function CarMqttCredentialsModals({
   target,
   credentials,
+  labels,
   mutation,
   onCloseConfirm,
   onCloseCredentials,
 }: CarMqttCredentialsModalsProps) {
-  const { LL } = useI18nContext()
-
   return (
     <>
       <ConfirmModal
         open={target !== null && credentials === null}
-        title={LL.internalPanel.companies.detail.mqttCredentialsConfirmTitle()}
+        title={labels.confirmTitle()}
         description={
           target
-            ? LL.internalPanel.companies.detail.mqttCredentialsConfirmDescription({
+            ? labels.confirmDescription({
                 licensePlate: target.licensePlate,
               })
             : ''
         }
-        confirmLabel={LL.internalPanel.companies.detail.mqttCredentialsConfirm()}
-        cancelLabel={LL.internalPanel.nav.cancel()}
+        confirmLabel={labels.confirm()}
+        cancelLabel={labels.cancel()}
         loading={mutation.isPending}
-        loadingLabel={LL.internalPanel.companies.detail.mqttCredentialsProvisioning()}
+        loadingLabel={labels.provisioning()}
         onConfirm={async function confirmProvision() {
           if (target) {
             await mutation.mutateAsync(target.id)
@@ -57,10 +68,10 @@ export function CarMqttCredentialsModals({
         open={credentials !== null}
         title={
           credentials?.rotated
-            ? LL.internalPanel.companies.detail.mqttCredentialsRotatedTitle()
-            : LL.internalPanel.companies.detail.mqttCredentialsProvisionedTitle()
+            ? labels.rotatedTitle()
+            : labels.provisionedTitle()
         }
-        description={LL.internalPanel.companies.detail.mqttCredentialsOnceWarning()}
+        description={labels.onceWarning()}
         onClose={onCloseCredentials}
         footer={
           <Button
@@ -68,31 +79,31 @@ export function CarMqttCredentialsModals({
             className="h-10 w-full sm:w-auto sm:px-6"
             onClick={onCloseCredentials}
           >
-            {LL.internalPanel.companies.detail.mqttCredentialsDismiss()}
+            {labels.dismiss()}
           </Button>
         }
       >
         {credentials ? (
           <div className="flex flex-col gap-4">
             <CopyableCredentialField
-              label={LL.internalPanel.companies.detail.mqttCredentialsUsername()}
+              label={labels.username()}
               value={credentials.username}
             />
             <CopyableCredentialField
-              label={LL.internalPanel.companies.detail.mqttCredentialsPassword()}
+              label={labels.password()}
               value={credentials.password}
               type="password"
             />
             <CopyableCredentialField
-              label={LL.internalPanel.companies.detail.mqttCredentialsTopic()}
+              label={labels.topic()}
               value={credentials.publishTopic}
             />
             <CopyableCredentialField
-              label={LL.internalPanel.companies.detail.mqttCredentialsSubscribeTopic()}
+              label={labels.subscribeTopic()}
               value={credentials.subscribeTopic}
             />
             <CopyableCredentialField
-              label={LL.internalPanel.companies.detail.mqttCredentialsCommandTopic()}
+              label={labels.commandTopic()}
               value={credentials.commandSubscribeTopic}
             />
           </div>

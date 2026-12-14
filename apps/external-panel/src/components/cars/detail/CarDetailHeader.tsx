@@ -4,9 +4,11 @@ import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   CarFuelingToggle,
   CarLivenessStatus,
+  CarMqttCredentialsModals,
   CarOutputToggle,
   CarPricingModal,
   carDetailDriverChipClassName,
+  useCarMqttCredentials,
   useCarPricingSave,
 } from "@fuel-carrier/web-ui/cars";
 import {
@@ -28,9 +30,11 @@ import {
 import { cn } from "@fuel-carrier/web-ui/utils";
 import { Link } from "@tanstack/react-router";
 import { carKeys, updateCarPricing } from "../../../lib/api/cars";
-import { CarMqttCredentialsModals } from "../CarMqttCredentialsModals";
-import { useCarMqttCredentials } from "../useCarMqttCredentials";
 import { CarCustodyActions } from "../CarCustodyActions";
+import {
+  getCarMqttModalsLabels,
+  getCarMqttToastLabels,
+} from "../carMqttCredentialsLabels";
 import type { CarCustodyApi } from "../useCarCustody";
 
 interface CarDetailHeaderProps {
@@ -45,7 +49,9 @@ export function CarDetailHeader({
   canManage,
 }: CarDetailHeaderProps) {
   const { LL } = useI18nContext();
-  const mqtt = useCarMqttCredentials();
+  const mqtt = useCarMqttCredentials({
+    labels: getCarMqttToastLabels(LL),
+  });
   const queryClient = useQueryClient();
   const [pricingOpen, setPricingOpen] = useState(false);
   const driverName = custody.currentDriverName(car);
@@ -177,6 +183,7 @@ export function CarDetailHeader({
           <CarMqttCredentialsModals
             target={mqtt.mqttTarget}
             credentials={mqtt.mqttCredentials}
+            labels={getCarMqttModalsLabels(LL)}
             mutation={mqtt.mqttMutation}
             onCloseConfirm={mqtt.closeMqttConfirm}
             onCloseCredentials={mqtt.closeMqttCredentials}

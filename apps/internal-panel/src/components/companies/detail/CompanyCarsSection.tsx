@@ -1,6 +1,7 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import type { Car } from '@fuel-carrier/shared-types'
 import { api } from '@fuel-carrier/web-ui/api'
+import { CarMqttCredentialsModals } from '@fuel-carrier/web-ui/cars'
 import { Plus } from '@fuel-carrier/web-ui/icons'
 import { useCarTelemetryLive } from '@fuel-carrier/web-ui/map'
 import {
@@ -15,7 +16,7 @@ import {
 } from '@fuel-carrier/web-ui/ui'
 import { CompanyCarsCardList } from './CompanyCarsCardList'
 import { CarFormModal } from './CarFormModal'
-import { CarMqttCredentialsModals } from './CarMqttCredentialsModals'
+import { getCarMqttModalsLabels } from './carMqttCredentialsLabels'
 import { CarCustodyActions } from './custody/CarCustodyActions'
 import { CarCustodyModals } from './custody/CarCustodyModals'
 import { useCompanyCarCustody } from './custody/useCompanyCarCustody'
@@ -185,6 +186,7 @@ export function CompanyCarsSection({ companyId }: CompanyCarsSectionProps) {
       <CarMqttCredentialsModals
         target={cars.mqttTarget}
         credentials={cars.mqttCredentials}
+        labels={getCarMqttModalsLabels(LL)}
         mutation={cars.mqttMutation}
         onCloseConfirm={cars.closeMqttConfirm}
         onCloseCredentials={cars.closeMqttCredentials}
