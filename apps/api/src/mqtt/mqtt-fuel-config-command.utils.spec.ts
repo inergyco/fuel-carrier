@@ -1,6 +1,7 @@
 import {
   CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
   CAR_FUEL_CONFIG_INT_MAX,
+  CAR_FUELING_COMMAND_ID,
 } from '@fuel-carrier/shared-types';
 import type { CarPricing } from '@fuel-carrier/shared-types';
 import {
@@ -73,7 +74,7 @@ describe('mqtt-fuel-config-command.utils', () => {
       buildFuelConfigCommandPayload({
         identity: { companyCode: 'COMPANY_001', deviceId: 'TRUCK_12' },
         fuelConfig: mapped.fuelConfig,
-        commandId: 45,
+        commandId: CAR_FUELING_COMMAND_ID,
       }),
     ).toThrow();
   });

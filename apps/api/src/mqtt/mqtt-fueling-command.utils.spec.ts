@@ -1,3 +1,4 @@
+import { CAR_FUELING_COMMAND_ID } from '@fuel-carrier/shared-types';
 import {
   buildFuelingCommandPayload,
   isFuelingAckTopic,
@@ -18,7 +19,7 @@ describe('mqtt-fueling-command.utils', () => {
       version: 1,
       company: { id: 'COMPANY_001' },
       device: { deviceId: 'TRUCK_12' },
-      command: { commandId: 45, action: 'enable' },
+      command: { commandId: CAR_FUELING_COMMAND_ID, action: 'enable' },
     });
   });
 
@@ -31,7 +32,7 @@ describe('mqtt-fueling-command.utils', () => {
         success: true,
         companyId: 'COMPANY_001',
         deviceId: 'TRUCK_12',
-        commandId: 45,
+        commandId: CAR_FUELING_COMMAND_ID,
         action: 'enable',
         pins: { gpio19: true },
         message: 'output enabled',
@@ -45,7 +46,7 @@ describe('mqtt-fueling-command.utils', () => {
       carId: CAR_ID,
       success: true,
       action: 'enable',
-      commandId: 45,
+      commandId: CAR_FUELING_COMMAND_ID,
       message: 'output enabled',
       pins: { gpio19: true },
       deviceTime: '2026-12-10T14:30:00+03:30',
@@ -60,7 +61,7 @@ describe('mqtt-fueling-command.utils', () => {
         success: true,
         companyId: 'COMPANY_001',
         deviceId: 'TRUCK_12',
-        commandId: 45,
+        commandId: CAR_FUELING_COMMAND_ID,
         action: 'disable',
         pins: { gpio19: false },
         message: 'output disabled',
@@ -84,7 +85,7 @@ describe('mqtt-fueling-command.utils', () => {
         success: false,
         companyId: 'COMPANY_001',
         deviceId: 'TRUCK_12',
-        commandId: 45,
+        commandId: CAR_FUELING_COMMAND_ID,
         action: 'enable',
         pins: { gpio19: false },
         message: 'identity mismatch',
@@ -114,7 +115,7 @@ describe('mqtt-fueling-command.utils', () => {
         topic,
         JSON.stringify({
           success: true,
-          commandId: 45,
+          commandId: CAR_FUELING_COMMAND_ID,
           action: 'enable',
           pins: { gpio25: true, gpio26: true },
           message: 'outputs enabled',
