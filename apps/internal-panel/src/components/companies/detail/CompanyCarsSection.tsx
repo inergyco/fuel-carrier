@@ -1,7 +1,11 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import type { Car } from '@fuel-carrier/shared-types'
 import { api } from '@fuel-carrier/web-ui/api'
-import { CarMqttCredentialsModals } from '@fuel-carrier/web-ui/cars'
+import {
+  CarCustodyActions,
+  CarCustodyModals,
+  CarMqttCredentialsModals,
+} from '@fuel-carrier/web-ui/cars'
 import { Plus } from '@fuel-carrier/web-ui/icons'
 import { useCarTelemetryLive } from '@fuel-carrier/web-ui/map'
 import {
@@ -16,9 +20,11 @@ import {
 } from '@fuel-carrier/web-ui/ui'
 import { CompanyCarsCardList } from './CompanyCarsCardList'
 import { CarFormModal } from './CarFormModal'
+import {
+  getCarCustodyActionsLabels,
+  getCarCustodyPickerLabels,
+} from './carCustodyLabels'
 import { getCarMqttModalsLabels } from './carMqttCredentialsLabels'
-import { CarCustodyActions } from './custody/CarCustodyActions'
-import { CarCustodyModals } from './custody/CarCustodyModals'
 import { useCompanyCarCustody } from './custody/useCompanyCarCustody'
 import { CARS_PAGE_SIZE, useCompanyCars } from './useCompanyCars'
 
@@ -41,7 +47,14 @@ export function CompanyCarsSection({ companyId }: CompanyCarsSectionProps) {
   )
 
   function renderCustodyAction(car: Car) {
-    return <CarCustodyActions car={car} custody={custody} layout="compact" />
+    return (
+      <CarCustodyActions
+        car={car}
+        custody={custody}
+        labels={getCarCustodyActionsLabels(LL)}
+        layout="compact"
+      />
+    )
   }
 
   function openCreateCar() {
@@ -192,7 +205,10 @@ export function CompanyCarsSection({ companyId }: CompanyCarsSectionProps) {
         onCloseCredentials={cars.closeMqttCredentials}
       />
 
-      <CarCustodyModals custody={custody} />
+      <CarCustodyModals
+        custody={custody}
+        labels={getCarCustodyPickerLabels(LL)}
+      />
     </>
   )
 }

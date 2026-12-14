@@ -1,15 +1,16 @@
 import type { Car } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import {
+  CarCustodyModals,
   CarDetailPageSkeleton,
   CarOverviewSection,
   CarTanksSection,
   CarDriverAssignmentHistorySection,
 } from '@fuel-carrier/web-ui/cars'
 import { QueryErrorState } from '@fuel-carrier/web-ui/ui'
+import { getCarCustodyPickerLabels } from './carCustodyLabels'
 import { CompanyCarDetailHeader } from './CompanyCarDetailHeader'
 import { CompanyCarDetailNotFound } from './CompanyCarDetailNotFound'
-import { CarCustodyModals } from './custody/CarCustodyModals'
 import { useCompanyCarCustody } from './custody/useCompanyCarCustody'
 import { useCarQuery } from './useCarQuery'
 
@@ -95,7 +96,10 @@ export function CompanyCarDetailPage({
           labelScope="internal"
         />
       </div>
-      <CarCustodyModals custody={custody} />
+      <CarCustodyModals
+        custody={custody}
+        labels={getCarCustodyPickerLabels(LL)}
+      />
     </div>
   )
 }

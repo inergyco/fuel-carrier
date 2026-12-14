@@ -1,19 +1,23 @@
 import type { Car } from '@fuel-carrier/shared-types'
-import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { UserRoundPen } from '@fuel-carrier/web-ui/icons'
-import { carDetailPrimaryActionClassName } from '@fuel-carrier/web-ui/cars'
+import { UserRoundPen } from '../../icons'
 import {
   Button,
   ContextMenuItem,
   ICON_STROKE_WIDTH,
   dataTableEditActionClassName,
   iconSmClassName,
-} from '@fuel-carrier/web-ui/ui'
-import type { CompanyCarCustodyApi } from './useCompanyCarCustody'
+} from '../../ui'
+import { carDetailPrimaryActionClassName } from '../car-detail-action-class-name'
+import type { CarCustodyApi } from './useCarCustody'
 
-type CarCustodyActionsProps = {
+export type CarCustodyActionsLabels = {
+  changeDriver: () => string
+}
+
+export type CarCustodyActionsProps = {
   car: Car
-  custody: CompanyCarCustodyApi
+  custody: CarCustodyApi
+  labels: CarCustodyActionsLabels
   layout?: 'header' | 'compact' | 'menu'
 }
 
@@ -21,11 +25,9 @@ type CarCustodyActionsProps = {
 export function CarCustodyActions({
   car,
   custody,
+  labels,
   layout = 'header',
 }: CarCustodyActionsProps) {
-  const { LL } = useI18nContext()
-  const detail = LL.internalPanel.companies.detail
-
   function handleChange() {
     custody.openChange(car)
   }
@@ -41,7 +43,7 @@ export function CarCustodyActions({
   if (layout === 'menu') {
     return (
       <ContextMenuItem icon={icon} onClick={handleChange}>
-        {detail.changeDriver()}
+        {labels.changeDriver()}
       </ContextMenuItem>
     )
   }
@@ -53,7 +55,7 @@ export function CarCustodyActions({
         variant="ghost"
         className={dataTableEditActionClassName()}
         onClick={handleChange}
-        aria-label={detail.changeDriver()}
+        aria-label={labels.changeDriver()}
       >
         {icon}
       </Button>
@@ -68,7 +70,7 @@ export function CarCustodyActions({
     >
       <span className="flex items-center justify-center gap-2 whitespace-nowrap">
         {icon}
-        {detail.changeDriver()}
+        {labels.changeDriver()}
       </span>
     </Button>
   )

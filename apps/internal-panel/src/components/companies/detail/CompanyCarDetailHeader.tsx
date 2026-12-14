@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Car } from "@fuel-carrier/shared-types";
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
+  CarCustodyActions,
   CarFirmwareIdentityModal,
   CarFuelingToggle,
   CarLivenessStatus,
@@ -32,9 +33,9 @@ import {
 } from "@fuel-carrier/web-ui/ui";
 import { cn } from "@fuel-carrier/web-ui/utils";
 import { Link } from "@tanstack/react-router";
-import { CarCustodyActions } from "./custody/CarCustodyActions";
 import type { CompanyCarCustodyApi } from "./custody/useCompanyCarCustody";
 import { carKeys, updateCarPricing } from "../../../lib/api/cars";
+import { getCarCustodyActionsLabels } from "./carCustodyLabels";
 import {
   getCarMqttModalsLabels,
   getCarMqttToastLabels,
@@ -98,7 +99,12 @@ export function CompanyCarDetailHeader({
           offlineLabel={LL.common.carStatus.offline()}
         />
         <ContextMenu label={LL.common.moreActions()} className="shrink-0">
-          <CarCustodyActions car={car} custody={custody} layout="menu" />
+          <CarCustodyActions
+            car={car}
+            custody={custody}
+            labels={getCarCustodyActionsLabels(LL)}
+            layout="menu"
+          />
           <ContextMenuItem
             icon={
               <Banknote

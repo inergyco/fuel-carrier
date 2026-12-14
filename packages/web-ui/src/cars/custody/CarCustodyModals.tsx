@@ -1,11 +1,13 @@
 import { CarCustodyPickerSession } from './CarCustodyPickerSession'
-import type { CompanyCarCustodyApi } from './useCompanyCarCustody'
+import type { CarCustodyPickerSessionLabels } from './CarCustodyPickerSession'
+import type { CarCustodyApi } from './useCarCustody'
 
-type CarCustodyModalsProps = {
-  custody: CompanyCarCustodyApi
+export type CarCustodyModalsProps = {
+  custody: CarCustodyApi
+  labels: CarCustodyPickerSessionLabels
 }
 
-export function CarCustodyModals({ custody }: CarCustodyModalsProps) {
+export function CarCustodyModals({ custody, labels }: CarCustodyModalsProps) {
   const target = custody.target
   const pickerTarget =
     target !== null && (target.mode === 'assign' || target.mode === 'change')
@@ -22,6 +24,7 @@ export function CarCustodyModals({ custody }: CarCustodyModalsProps) {
       car={pickerTarget.car}
       mode={pickerTarget.mode}
       custody={custody}
+      labels={labels}
     />
   )
 }

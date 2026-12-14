@@ -1,13 +1,14 @@
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import { isCompanyUserAdmin } from "@fuel-carrier/shared-types";
 import {
+  CarCustodyModals,
   CarDetailPageSkeleton,
   CarDriverAssignmentHistorySection,
   CarTanksSection,
 } from "@fuel-carrier/web-ui/cars";
 import { QueryErrorState } from "@fuel-carrier/web-ui/ui";
 import { getRouteApi } from "@tanstack/react-router";
-import { CarCustodyPickerSession } from "./CarCustodyPickerSession";
+import { getCarCustodyPickerLabels } from "./carCustodyLabels";
 import { useCarCustody } from "./useCarCustody";
 import { useCarQuery } from "./useCarQuery";
 import { CarDetailHeader } from "./detail/CarDetailHeader";
@@ -74,12 +75,10 @@ export function CarDetailPage({ carId }: CarDetailPageProps) {
           labelScope="external"
         />
       </div>
-      {canManage && custody.target ? (
-        <CarCustodyPickerSession
-          key={`${custody.target.car.id}-${custody.target.mode}`}
-          car={custody.target.car}
-          mode={custody.target.mode}
+      {canManage ? (
+        <CarCustodyModals
           custody={custody}
+          labels={getCarCustodyPickerLabels(LL)}
         />
       ) : null}
     </div>

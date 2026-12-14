@@ -1,34 +1,42 @@
 import { useState } from 'react'
-import type { Car, Driver } from '@fuel-carrier/shared-types'
-import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { Modal, ModalActions } from '@fuel-carrier/web-ui/ui'
+import type { Car } from '@fuel-carrier/shared-types'
+import { Modal, ModalActions } from '../../ui'
 import { CarCustodyDriverSelect } from './CarCustodyDriverSelect'
-import type {
-  CarCustodyPickerMode,
-  CompanyCarCustodyApi,
-} from './useCompanyCarCustody'
+import type { CarCustodyApi, CarCustodyPickerMode } from './useCarCustody'
 
-type CarCustodyPickerSessionProps = {
+export type CarCustodyPickerSessionLabels = {
+  changeDriverTitle: () => string
+  assignDriverTitle: () => string
+  changeDriverDescription: () => string
+  assignDriverDescription: () => string
+  cancel: () => string
+  changeConfirm: () => string
+  assignConfirm: () => string
+  assigning: () => string
+  driver: () => string
+  loading: () => string
+  selectDriver: () => string
+}
+
+export type CarCustodyPickerSessionProps = {
   car: Car
   mode: CarCustodyPickerMode
-  custody: CompanyCarCustodyApi
+  custody: CarCustodyApi
+  labels: CarCustodyPickerSessionLabels
 }
 
 export function CarCustodyPickerSession({
   car,
   mode,
   custody,
+  labels,
 }: CarCustodyPickerSessionProps) {
-  const { LL } = useI18nContext()
-  const detail = LL.internalPanel.companies.detail
   const [selectedDriverId, setSelectedDriverId] = useState(() =>
     mode === 'change' ? (car.driverId ?? '') : '',
   )
 
   const selectedDriver =
-    custody.drivers.find(function findSelected(driver: Driver) {
-      return driver.id === selectedDriverId
-    }) ?? null
+    custody.drivers.find((driver) => driver.id === selectedDriverId) ?? null
 
   async function handlePickerConfirm() {
     if (!selectedDriver) {
@@ -54,26 +62,26 @@ export function CarCustodyPickerSession({
       size="sm"
       title={
         mode === 'change'
-          ? detail.changeDriverTitle()
-          : detail.assignDriverTitle()
+          ? labels.changeDriverTitle()
+          : labels.assignDriverTitle()
       }
       description={
         mode === 'change'
-          ? detail.changeDriverDescription()
-          : detail.assignDriverDescription()
+          ? labels.changeDriverDescription()
+          : labels.assignDriverDescription()
       }
       onClose={custody.close}
       closeDisabled={custody.mutation.isPending}
       footer={
         <ModalActions
-          cancelLabel={LL.internalPanel.nav.cancel()}
+          cancelLabel={labels.cancel()}
           confirmLabel={
-            mode === 'change' ? detail.changeConfirm() : detail.assignConfirm()
+            mode === 'change' ? labels.changeConfirm() : labels.assignConfirm()
           }
           onCancel={custody.close}
           onConfirm={handlePickerConfirm}
           loading={custody.mutation.isPending}
-          loadingLabel={detail.assigning()}
+          loadingLabel={labels.assigning()}
           confirmDisabled={!selectedDriverId || custody.driversLoading}
         />
       }
@@ -81,6 +89,11 @@ export function CarCustodyPickerSession({
       <CarCustodyDriverSelect
         car={car}
         custody={custody}
+        labels={{
+          driver: labels.driver,
+          loading: labels.loading,
+          selectDriver: labels.selectDriver,
+        }}
         selectedDriverId={selectedDriverId}
         onChange={setSelectedDriverId}
       />

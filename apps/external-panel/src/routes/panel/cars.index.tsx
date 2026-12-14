@@ -17,12 +17,16 @@ import {
   ResourceListToolbar,
 } from '@fuel-carrier/web-ui/ui'
 import {
+  CarCustodyActions,
+  CarCustodyModals,
   CarMqttCredentialsModals,
   useCarMqttCredentials,
 } from '@fuel-carrier/web-ui/cars'
 import { CarFormModal } from '../../components/cars/CarFormModal'
-import { CarCustodyActions } from '../../components/cars/CarCustodyActions'
-import { CarCustodyPickerSession } from '../../components/cars/CarCustodyPickerSession'
+import {
+  getCarCustodyActionsLabels,
+  getCarCustodyPickerLabels,
+} from '../../components/cars/carCustodyLabels'
 import {
   getCarMqttModalsLabels,
   getCarMqttToastLabels,
@@ -54,7 +58,14 @@ function CarsPage() {
   )
 
   function renderCustodyAction(car: Car) {
-    return <CarCustodyActions car={car} custody={custody} layout="compact" />
+    return (
+      <CarCustodyActions
+        car={car}
+        custody={custody}
+        labels={getCarCustodyActionsLabels(LL)}
+        layout="compact"
+      />
+    )
   }
 
   function openCreateCar() {
@@ -217,12 +228,10 @@ function CarsPage() {
         />
       ) : null}
 
-      {canManage && custody.target ? (
-        <CarCustodyPickerSession
-          key={`${custody.target.car.id}-${custody.target.mode}`}
-          car={custody.target.car}
-          mode={custody.target.mode}
+      {canManage ? (
+        <CarCustodyModals
           custody={custody}
+          labels={getCarCustodyPickerLabels(LL)}
         />
       ) : null}
     </div>

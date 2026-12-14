@@ -1,37 +1,49 @@
-import type { Car } from '@fuel-carrier/shared-types'
-import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { Select } from '@fuel-carrier/web-ui/ui'
+import type { Car, Driver } from '@fuel-carrier/shared-types'
+import { Select } from '../../ui'
 import type { CarCustodyApi } from './useCarCustody'
 
-interface CarCustodyDriverSelectProps {
+export type CarCustodyDriverSelectLabels = {
+  driver: () => string
+  loading: () => string
+  selectDriver: () => string
+}
+
+export type CarCustodyDriverSelectProps = {
   car: Car
   custody: CarCustodyApi
+  labels: CarCustodyDriverSelectLabels
   selectedDriverId: string
   onChange: (driverId: string) => void
+}
+
+function isSelectableDriver(driver: Driver, car: Car): boolean {
+  if (!driver.car) {
+    return true
+  }
+
+  return driver.car.id === car.id
 }
 
 export function CarCustodyDriverSelect({
   car,
   custody,
+  labels,
   selectedDriverId,
   onChange,
 }: CarCustodyDriverSelectProps) {
-  const { LL } = useI18nContext()
-  const selectableDrivers = custody.drivers.filter(
-    (driver) => !driver.car || driver.car.id === car.id,
+  const selectableDrivers = custody.drivers.filter((driver) =>
+    isSelectableDriver(driver, car),
   )
 
   return (
     <Select
-      label={LL.externalPanel.cars.driver()}
+      label={labels.driver()}
       value={selectedDriverId}
       disabled={custody.driversLoading || custody.mutation.isPending}
       onChange={(event) => onChange(event.target.value)}
     >
       <option value="">
-        {custody.driversLoading
-          ? LL.externalPanel.cars.loading()
-          : LL.externalPanel.cars.selectDriver()}
+        {custody.driversLoading ? labels.loading() : labels.selectDriver()}
       </option>
       {selectableDrivers.map((driver) => (
         <option key={driver.id} value={driver.id}>
