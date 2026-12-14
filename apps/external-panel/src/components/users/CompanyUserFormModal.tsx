@@ -1,12 +1,10 @@
 import type { CompanyUser } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { PASSWORD_MIN_LENGTH } from '@fuel-carrier/shared-validation/password'
 import {
-  CompanyUserFormFields,
+  CompanyUserFormModal as SharedCompanyUserFormModal,
   type CompanyUserFormModalMode,
 } from '@fuel-carrier/web-ui/company-users'
-import { Form } from '@fuel-carrier/web-ui/form'
-import { Modal, ModalActions } from '@fuel-carrier/web-ui/ui'
+import { getCompanyUserFormModalLabels } from './companyUserFormLabels'
 import { useCompanyUserFormModal } from './useCompanyUserFormModal'
 
 interface CompanyUserFormModalProps {
@@ -23,7 +21,6 @@ export function CompanyUserFormModal({
   onSuccess,
 }: CompanyUserFormModalProps) {
   const { LL } = useI18nContext()
-  const users = LL.externalPanel.users
   const {
     form,
     serverError,
@@ -44,55 +41,20 @@ export function CompanyUserFormModal({
   })
 
   return (
-    <Modal
-      open
+    <SharedCompanyUserFormModal
+      mode={mode}
+      labels={getCompanyUserFormModalLabels(LL)}
+      form={form}
+      serverError={serverError}
+      isSaving={isSaving}
       title={title}
+      confirmLabel={confirmLabel}
+      imageUrl={imageUrl}
+      imageError={imageError}
+      onUploadImage={onUploadImage}
+      onRemoveImage={onRemoveImage}
+      onSubmit={onSubmit}
       onClose={handleClose}
-      closeDisabled={isSaving}
-      footer={
-        <ModalActions
-          cancelLabel={LL.externalPanel.nav.cancel()}
-          confirmLabel={confirmLabel}
-          confirmType="submit"
-          confirmForm="company-user-form"
-          loading={isSaving}
-          loadingLabel={users.updating()}
-          onCancel={handleClose}
-          cancelDisabled={isSaving}
-        />
-      }
-    >
-      <Form
-        form={form}
-        id="company-user-form"
-        onSubmit={onSubmit}
-        noValidate
-        className="flex flex-col gap-4"
-      >
-        <CompanyUserFormFields
-          mode={mode}
-          labels={{
-            firstName: users.firstName,
-            lastName: users.lastName,
-            username: users.username,
-            nationalId: users.nationalId,
-            email: users.email,
-            level: LL.common.companyUserLevel.label,
-            levelAdmin: LL.common.companyUserLevel.admin,
-            levelViewer: LL.common.companyUserLevel.viewer,
-            password: users.password,
-            passwordOptional: users.passwordOptional,
-            passwordMinLengthPlaceholder: () =>
-              LL.validation.passwordMinLength({ min: PASSWORD_MIN_LENGTH }),
-          }}
-          serverError={serverError}
-          imageUrl={imageUrl}
-          imageError={imageError}
-          disabled={isSaving}
-          onUploadImage={onUploadImage}
-          onRemoveImage={onRemoveImage}
-        />
-      </Form>
-    </Modal>
+    />
   )
 }
