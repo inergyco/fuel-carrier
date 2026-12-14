@@ -13,10 +13,10 @@ import {
 import { useMutation } from '@fuel-carrier/web-ui/query'
 import { useToast } from '@fuel-carrier/web-ui/ui'
 import { carToFormValues, createCar, updateCar } from '../../../lib/api/cars'
+import type { CarFormModalMode } from '@fuel-carrier/web-ui/cars'
 import {
   createCarFormSchemaPair,
   type CarFormInput,
-  type CarFormModalMode,
   type CarFormOutput,
   type CreateCarFormOutput,
 } from './car-form.schema'

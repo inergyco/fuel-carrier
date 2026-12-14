@@ -56,6 +56,17 @@ export {
   CarPricingModal,
   type CarPricingModalProps,
 } from './CarPricingModal'
+export {
+  CarFormFields,
+  type CarFormFieldsLabels,
+  type CarFormFieldsProps,
+  type CarFormModalMode,
+} from './CarFormFields'
+export {
+  CarFormModal,
+  type CarFormModalLabels,
+  type CarFormModalProps,
+} from './CarFormModal'
 export { useCarPricingSave } from './useCarPricingSave'
 export {
   carDriverAssignmentKeys,

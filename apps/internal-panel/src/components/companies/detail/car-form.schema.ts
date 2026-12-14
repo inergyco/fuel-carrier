@@ -16,5 +16,3 @@ export type CarFormInput =
 export type CarFormOutput =
   | CreateCarFormOutput
   | z.output<CarFormSchemas['editSchema']>
-
-export type CarFormModalMode = 'create' | 'edit'

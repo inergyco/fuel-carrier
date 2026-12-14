@@ -1,9 +1,10 @@
 import type { Car, Driver } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { Form } from '@fuel-carrier/web-ui/form'
-import { Modal, ModalActions } from '@fuel-carrier/web-ui/ui'
-import { CarFormFields } from './CarFormFields'
-import type { CarFormModalMode } from './car-form.schema'
+import {
+  CarFormModal as SharedCarFormModal,
+  type CarFormModalMode,
+} from '@fuel-carrier/web-ui/cars'
+import { getCarFormModalLabels } from './carFormLabels'
 import { useCarFormModal } from './useCarFormModal'
 
 interface CarFormModalProps {
@@ -31,37 +32,17 @@ export function CarFormModal({
     })
 
   return (
-    <Modal
-      open
+    <SharedCarFormModal
+      mode={mode}
+      drivers={drivers}
+      labels={getCarFormModalLabels(LL)}
+      form={form}
+      serverError={serverError}
+      isSaving={isSaving}
       title={title}
+      confirmLabel={confirmLabel}
+      onSubmit={onSubmit}
       onClose={handleClose}
-      closeDisabled={isSaving}
-      footer={
-        <ModalActions
-          cancelLabel={LL.externalPanel.nav.cancel()}
-          confirmLabel={confirmLabel}
-          confirmType="submit"
-          confirmForm="car-form"
-          loading={isSaving}
-          loadingLabel={LL.externalPanel.cars.updating()}
-          onCancel={handleClose}
-          cancelDisabled={isSaving}
-        />
-      }
-    >
-      <Form
-        form={form}
-        id="car-form"
-        onSubmit={onSubmit}
-        noValidate
-        className="flex flex-col gap-4"
-      >
-        <CarFormFields
-          mode={mode}
-          drivers={drivers}
-          serverError={serverError}
-        />
-      </Form>
-    </Modal>
+    />
   )
 }
