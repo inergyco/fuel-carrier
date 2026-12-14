@@ -19,7 +19,7 @@ const fuelingCommandPayloadSchema = z.object({
     deviceId: z.string().min(1),
   }),
   command: z.object({
-    commandId: z.literal(45),
+    commandId: z.literal(CAR_FUELING_COMMAND_ID),
     action: z.enum([CarFuelingActions.ENABLE, CarFuelingActions.DISABLE]),
   }),
 });

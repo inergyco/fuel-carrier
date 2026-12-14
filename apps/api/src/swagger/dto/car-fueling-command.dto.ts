@@ -27,7 +27,7 @@ export class CarFuelingCommandResultDto {
   })
   action!: 'enable' | 'disable';
 
-  @ApiProperty({ example: 45 })
+  @ApiProperty({ example: 19 })
   commandId!: number;
 
   @ApiProperty({ example: 'output enabled' })

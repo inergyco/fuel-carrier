@@ -7,7 +7,7 @@ export const CarFuelingActions = {
 export type CarFuelingAction =
   (typeof CarFuelingActions)[keyof typeof CarFuelingActions];
 
-/** Enable and disable always use this id. The sample command is `45`. */
+/** Enable and disable always use this id. */
 export const CAR_FUELING_COMMAND_ID = 19;
 
 export type CarFuelingCommandRequest = {
