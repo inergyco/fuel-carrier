@@ -1,7 +1,10 @@
 import { useI18nContext } from "@fuel-carrier/i18n/react";
-import { Pagination, ResourceListToolbar } from "@fuel-carrier/web-ui/ui";
+import {
+  DeleteEntityModal,
+  Pagination,
+  ResourceListToolbar,
+} from "@fuel-carrier/web-ui/ui";
 import { getDriverColumns } from "./companyResourceColumns.tsx";
-import { DeleteCompanyDriverModal } from "./DeleteCompanyDriverModal";
 import { DriverFormModal } from "./DriverFormModal";
 import { ResourceSection } from "./ResourceSection";
 import { useCompanyDrivers } from "./useCompanyDrivers";
@@ -88,9 +91,19 @@ export function CompanyDriversSection({
         />
       )}
 
-      <DeleteCompanyDriverModal
+      <DeleteEntityModal
         target={drivers.deleteTarget}
         mutation={drivers.deleteMutation}
+        labels={{
+          title: LL.internalPanel.companies.detail.deleteDriverTitle,
+          description: (driver) =>
+            LL.internalPanel.companies.detail.deleteDriverDescription({
+              name: `${driver.firstName} ${driver.lastName}`,
+            }),
+          confirm: LL.internalPanel.companies.detail.deleteDriverConfirm,
+          cancel: LL.internalPanel.nav.cancel,
+          deleting: LL.internalPanel.companies.detail.deleteDriverDeleting,
+        }}
         onClose={() => drivers.setDeleteTarget(null)}
       />
     </>

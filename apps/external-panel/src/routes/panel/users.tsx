@@ -1,9 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useI18nContext } from "@fuel-carrier/i18n/react";
 import { isCompanyUserAdmin } from "@fuel-carrier/shared-types";
-import { Pagination, parsePaginationSearch } from "@fuel-carrier/web-ui/ui";
+import {
+  DeleteEntityModal,
+  Pagination,
+  parsePaginationSearch,
+} from "@fuel-carrier/web-ui/ui";
 import { CompanyUserFormModal } from "../../components/users/CompanyUserFormModal";
-import { DeleteCompanyUserModal } from "../../components/users/DeleteCompanyUserModal";
 import { ResourceSection } from "../../components/users/ResourceSection";
 import { getUserColumns } from "../../components/users/userColumns";
 import { useCompanyUsers } from "../../components/users/useCompanyUsers";
@@ -91,9 +94,19 @@ function CompanyUsersPage() {
         />
       ) : null}
 
-      <DeleteCompanyUserModal
+      <DeleteEntityModal
         target={users.deleteTarget}
         mutation={users.deleteMutation}
+        labels={{
+          title: LL.externalPanel.users.deleteTitle,
+          description: (user) =>
+            LL.externalPanel.users.deleteDescription({
+              name: `${user.firstName} ${user.lastName}`,
+            }),
+          confirm: LL.externalPanel.users.deleteConfirm,
+          cancel: LL.externalPanel.nav.cancel,
+          deleting: LL.externalPanel.users.deleting,
+        }}
         onClose={function closeDeleteModal() {
           users.setDeleteTarget(null);
         }}

@@ -50,6 +50,11 @@ export type { PanelNavItem } from './PanelShell'
 export { PageHeader } from './PageHeader'
 export type { PageHeaderProps } from './PageHeader'
 export { ConfirmModal } from './ConfirmModal'
+export {
+  DeleteEntityModal,
+  type DeleteEntityModalLabels,
+  type DeleteEntityModalProps,
+} from './DeleteEntityModal'
 export { CompanyBrandLogo } from './CompanyBrandLogo'
 export { FileUploader } from './FileUploader'
 export type { FileUploaderLabels, FileUploaderProps } from './FileUploader'

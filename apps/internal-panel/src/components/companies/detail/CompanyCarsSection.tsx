@@ -8,6 +8,7 @@ import {
   DashboardCardsSkeleton,
   ICON_STROKE_WIDTH,
   iconMdClassName,
+  DeleteEntityModal,
   Pagination,
   QueryErrorState,
   ResourceListToolbar,
@@ -18,7 +19,6 @@ import { CarMqttCredentialsModals } from './CarMqttCredentialsModals'
 import { CarCustodyActions } from './custody/CarCustodyActions'
 import { CarCustodyModals } from './custody/CarCustodyModals'
 import { useCompanyCarCustody } from './custody/useCompanyCarCustody'
-import { DeleteCompanyCarModal } from './DeleteCompanyCarModal'
 import { CARS_PAGE_SIZE, useCompanyCars } from './useCompanyCars'
 
 interface CompanyCarsSectionProps {
@@ -164,9 +164,19 @@ export function CompanyCarsSection({ companyId }: CompanyCarsSectionProps) {
         />
       )}
 
-      <DeleteCompanyCarModal
+      <DeleteEntityModal
         target={cars.deleteTarget}
         mutation={cars.deleteMutation}
+        labels={{
+          title: LL.internalPanel.companies.detail.deleteCarTitle,
+          description: (car) =>
+            LL.internalPanel.companies.detail.deleteCarDescription({
+              licensePlate: car.licensePlate,
+            }),
+          confirm: LL.internalPanel.companies.detail.deleteCarConfirm,
+          cancel: LL.internalPanel.nav.cancel,
+          deleting: LL.internalPanel.companies.detail.deleteCarDeleting,
+        }}
         onClose={function closeDeleteModal() {
           cars.setDeleteTarget(null)
         }}

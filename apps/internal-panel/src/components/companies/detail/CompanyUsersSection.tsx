@@ -1,8 +1,7 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { Pagination } from '@fuel-carrier/web-ui/ui'
+import { DeleteEntityModal, Pagination } from '@fuel-carrier/web-ui/ui'
 import { getUserColumns } from './companyResourceColumns.tsx'
 import { CompanyUserFormModal } from './CompanyUserFormModal'
-import { DeleteCompanyUserModal } from './DeleteCompanyUserModal'
 import { ResourceSection } from './ResourceSection'
 import { useCompanyUsers } from './useCompanyUsers'
 
@@ -76,9 +75,19 @@ export function CompanyUsersSection({ companyId }: CompanyUsersSectionProps) {
         />
       )}
 
-      <DeleteCompanyUserModal
+      <DeleteEntityModal
         target={users.deleteTarget}
         mutation={users.deleteMutation}
+        labels={{
+          title: LL.internalPanel.companies.detail.deleteUserTitle,
+          description: (user) =>
+            LL.internalPanel.companies.detail.deleteUserDescription({
+              name: `${user.firstName} ${user.lastName}`,
+            }),
+          confirm: LL.internalPanel.companies.detail.deleteUserConfirm,
+          cancel: LL.internalPanel.nav.cancel,
+          deleting: LL.internalPanel.companies.detail.deleteUserDeleting,
+        }}
         onClose={function closeDeleteModal() {
           users.setDeleteTarget(null)
         }}

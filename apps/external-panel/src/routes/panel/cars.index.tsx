@@ -8,6 +8,7 @@ import { Plus } from '@fuel-carrier/web-ui/icons'
 import {
   Button,
   DashboardCardsSkeleton,
+  DeleteEntityModal,
   ICON_STROKE_WIDTH,
   iconMdClassName,
   Pagination,
@@ -20,7 +21,6 @@ import { CarCustodyActions } from '../../components/cars/CarCustodyActions'
 import { CarCustodyPickerSession } from '../../components/cars/CarCustodyPickerSession'
 import { CarMqttCredentialsModals } from '../../components/cars/CarMqttCredentialsModals'
 import { CarsCardList } from '../../components/cars/CarsCardList'
-import { DeleteCarModal } from '../../components/cars/DeleteCarModal'
 import { useCarCustody } from '../../components/cars/useCarCustody'
 import { useCarMqttCredentials } from '../../components/cars/useCarMqttCredentials'
 import { CARS_PAGE_SIZE, useCars } from '../../components/cars/useCars'
@@ -179,9 +179,19 @@ function CarsPage() {
       ) : null}
 
       {canManage ? (
-        <DeleteCarModal
+        <DeleteEntityModal
           target={cars.deleteTarget}
           mutation={cars.deleteMutation}
+          labels={{
+            title: LL.externalPanel.cars.deleteTitle,
+            description: (car) =>
+              LL.externalPanel.cars.deleteDescription({
+                licensePlate: car.licensePlate,
+              }),
+            confirm: LL.externalPanel.cars.deleteConfirm,
+            cancel: LL.externalPanel.nav.cancel,
+            deleting: LL.externalPanel.cars.deleting,
+          }}
           onClose={function closeDeleteModal() {
             cars.setDeleteTarget(null)
           }}

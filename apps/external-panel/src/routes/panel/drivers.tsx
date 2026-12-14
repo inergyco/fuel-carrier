@@ -2,11 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import { isCompanyUserAdmin } from '@fuel-carrier/shared-types'
 import {
+  DeleteEntityModal,
   Pagination,
   parseResourceListSearch,
   ResourceListToolbar,
 } from '@fuel-carrier/web-ui/ui'
-import { DeleteDriverModal } from '../../components/drivers/DeleteDriverModal'
 import { DriverFormModal } from '../../components/drivers/DriverFormModal'
 import { getDriverColumns } from '../../components/drivers/driverColumns.tsx'
 import { useDrivers } from '../../components/drivers/useDrivers'
@@ -107,9 +107,19 @@ function DriversPage() {
       ) : null}
 
       {canManage ? (
-        <DeleteDriverModal
+        <DeleteEntityModal
           target={drivers.deleteTarget}
           mutation={drivers.deleteMutation}
+          labels={{
+            title: LL.externalPanel.drivers.deleteTitle,
+            description: (driver) =>
+              LL.externalPanel.drivers.deleteDescription({
+                name: `${driver.firstName} ${driver.lastName}`,
+              }),
+            confirm: LL.externalPanel.drivers.deleteConfirm,
+            cancel: LL.externalPanel.nav.cancel,
+            deleting: LL.externalPanel.drivers.deleting,
+          }}
           onClose={function closeDeleteModal() {
             drivers.setDeleteTarget(null)
           }}
