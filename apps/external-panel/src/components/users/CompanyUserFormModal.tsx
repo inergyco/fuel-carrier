@@ -1,9 +1,12 @@
 import type { CompanyUser } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { PASSWORD_MIN_LENGTH } from '@fuel-carrier/shared-validation/password'
+import {
+  CompanyUserFormFields,
+  type CompanyUserFormModalMode,
+} from '@fuel-carrier/web-ui/company-users'
 import { Form } from '@fuel-carrier/web-ui/form'
 import { Modal, ModalActions } from '@fuel-carrier/web-ui/ui'
-import { CompanyUserFormFields } from './CompanyUserFormFields'
-import type { CompanyUserFormModalMode } from './company-user-form.schema'
 import { useCompanyUserFormModal } from './useCompanyUserFormModal'
 
 interface CompanyUserFormModalProps {
@@ -20,6 +23,7 @@ export function CompanyUserFormModal({
   onSuccess,
 }: CompanyUserFormModalProps) {
   const { LL } = useI18nContext()
+  const users = LL.externalPanel.users
   const {
     form,
     serverError,
@@ -52,7 +56,7 @@ export function CompanyUserFormModal({
           confirmType="submit"
           confirmForm="company-user-form"
           loading={isSaving}
-          loadingLabel={LL.externalPanel.users.updating()}
+          loadingLabel={users.updating()}
           onCancel={handleClose}
           cancelDisabled={isSaving}
         />
@@ -67,6 +71,20 @@ export function CompanyUserFormModal({
       >
         <CompanyUserFormFields
           mode={mode}
+          labels={{
+            firstName: users.firstName,
+            lastName: users.lastName,
+            username: users.username,
+            nationalId: users.nationalId,
+            email: users.email,
+            level: LL.common.companyUserLevel.label,
+            levelAdmin: LL.common.companyUserLevel.admin,
+            levelViewer: LL.common.companyUserLevel.viewer,
+            password: users.password,
+            passwordOptional: users.passwordOptional,
+            passwordMinLengthPlaceholder: () =>
+              LL.validation.passwordMinLength({ min: PASSWORD_MIN_LENGTH }),
+          }}
           serverError={serverError}
           imageUrl={imageUrl}
           imageError={imageError}

@@ -1,9 +1,12 @@
 import type { CompanyUser } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { PASSWORD_MIN_LENGTH } from '@fuel-carrier/shared-validation/password'
+import {
+  CompanyUserFormFields,
+  type CompanyUserFormModalMode,
+} from '@fuel-carrier/web-ui/company-users'
 import { Form } from '@fuel-carrier/web-ui/form'
 import { Modal, ModalActions } from '@fuel-carrier/web-ui/ui'
-import { CompanyUserFormFields } from './CompanyUserFormFields'
-import type { CompanyUserFormModalMode } from './company-user-form.schema'
 import { useCompanyUserFormModal } from './useCompanyUserFormModal'
 
 interface CompanyUserFormModalProps {
@@ -22,6 +25,7 @@ export function CompanyUserFormModal({
   onSuccess,
 }: CompanyUserFormModalProps) {
   const { LL } = useI18nContext()
+  const detail = LL.internalPanel.companies.detail
   const {
     form,
     serverError,
@@ -70,6 +74,20 @@ export function CompanyUserFormModal({
       >
         <CompanyUserFormFields
           mode={mode}
+          labels={{
+            firstName: detail.firstName,
+            lastName: detail.lastName,
+            username: detail.username,
+            nationalId: LL.internalPanel.companies.nationalId,
+            email: detail.email,
+            level: LL.common.companyUserLevel.label,
+            levelAdmin: LL.common.companyUserLevel.admin,
+            levelViewer: LL.common.companyUserLevel.viewer,
+            password: detail.password,
+            passwordOptional: detail.passwordOptional,
+            passwordMinLengthPlaceholder: () =>
+              LL.validation.passwordMinLength({ min: PASSWORD_MIN_LENGTH }),
+          }}
           serverError={serverError}
           imageUrl={imageUrl}
           imageError={imageError}

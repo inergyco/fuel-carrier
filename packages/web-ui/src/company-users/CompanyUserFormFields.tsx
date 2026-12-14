@@ -1,12 +1,25 @@
-import { useI18nContext } from '@fuel-carrier/i18n/react'
 import { CompanyUserLevels } from '@fuel-carrier/shared-types'
 import { COMPANY_USER_NATIONAL_ID_MAX_LENGTH } from '@fuel-carrier/shared-validation/company-user/create'
-import { PASSWORD_MIN_LENGTH } from '@fuel-carrier/shared-validation/password'
-import { FormInput, FormSelect, ProfileImageUploader } from '@fuel-carrier/web-ui/ui'
+import { FormInput, FormSelect, ProfileImageUploader } from '../ui'
 import type { CompanyUserFormModalMode } from './company-user-form.schema'
 
-interface CompanyUserFormFieldsProps {
+export type CompanyUserFormFieldsLabels = {
+  firstName: () => string
+  lastName: () => string
+  username: () => string
+  nationalId: () => string
+  email: () => string
+  level: () => string
+  levelAdmin: () => string
+  levelViewer: () => string
+  password: () => string
+  passwordOptional: () => string
+  passwordMinLengthPlaceholder: () => string
+}
+
+export type CompanyUserFormFieldsProps = {
   mode: CompanyUserFormModalMode
+  labels: CompanyUserFormFieldsLabels
   serverError: string | null
   imageUrl: string | null
   imageError?: string
@@ -17,6 +30,7 @@ interface CompanyUserFormFieldsProps {
 
 export function CompanyUserFormFields({
   mode,
+  labels,
   serverError,
   imageUrl,
   imageError,
@@ -24,8 +38,6 @@ export function CompanyUserFormFields({
   onUploadImage,
   onRemoveImage,
 }: CompanyUserFormFieldsProps) {
-  const { LL } = useI18nContext()
-
   return (
     <>
       <ProfileImageUploader
@@ -39,14 +51,14 @@ export function CompanyUserFormFields({
       <div className="grid gap-4 sm:grid-cols-2">
         <FormInput
           name="firstName"
-          label={LL.externalPanel.users.firstName()}
+          label={labels.firstName()}
           type="text"
           noDigits
           autoComplete="given-name"
         />
         <FormInput
           name="lastName"
-          label={LL.externalPanel.users.lastName()}
+          label={labels.lastName()}
           type="text"
           noDigits
           autoComplete="family-name"
@@ -55,14 +67,14 @@ export function CompanyUserFormFields({
 
       <FormInput
         name="username"
-        label={LL.externalPanel.users.username()}
+        label={labels.username()}
         type="text"
         autoComplete="username"
       />
 
       <FormInput
         name="nationalId"
-        label={LL.externalPanel.users.nationalId()}
+        label={labels.nationalId()}
         type="text"
         digitsOnly
         maxLength={COMPANY_USER_NATIONAL_ID_MAX_LENGTH}
@@ -71,33 +83,23 @@ export function CompanyUserFormFields({
 
       <FormInput
         name="email"
-        label={LL.externalPanel.users.email()}
+        label={labels.email()}
         type="email"
         autoComplete="email"
       />
 
-      <FormSelect name="level" label={LL.common.companyUserLevel.label()}>
-        <option value={CompanyUserLevels.ADMIN}>
-          {LL.common.companyUserLevel.admin()}
-        </option>
-        <option value={CompanyUserLevels.VIEWER}>
-          {LL.common.companyUserLevel.viewer()}
-        </option>
+      <FormSelect name="level" label={labels.level()}>
+        <option value={CompanyUserLevels.ADMIN}>{labels.levelAdmin()}</option>
+        <option value={CompanyUserLevels.VIEWER}>{labels.levelViewer()}</option>
       </FormSelect>
 
       <FormInput
         name="password"
-        label={
-          mode === 'edit'
-            ? LL.externalPanel.users.passwordOptional()
-            : LL.externalPanel.users.password()
-        }
+        label={mode === 'edit' ? labels.passwordOptional() : labels.password()}
         type="password"
         autoComplete="new-password"
         placeholder={
-          mode === 'edit'
-            ? LL.validation.passwordMinLength({ min: PASSWORD_MIN_LENGTH })
-            : undefined
+          mode === 'edit' ? labels.passwordMinLengthPlaceholder() : undefined
         }
       />
 

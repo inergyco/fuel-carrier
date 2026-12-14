@@ -10,7 +10,7 @@ import {
   provisionCarMqttCredentials,
 } from '../../../lib/api/cars'
 import { driverKeys, fetchAllDrivers } from '../../../lib/api/drivers'
-import type { EntityModalState } from './entity-modal-state'
+import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
 
 const EMPTY_CARS: Car[] = []
 const EMPTY_DRIVERS: Driver[] = []

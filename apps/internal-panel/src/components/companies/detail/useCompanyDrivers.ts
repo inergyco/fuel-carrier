@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@fuel-carrier/web-ui/quer
 import { useResourceListSearch, useToast } from '@fuel-carrier/web-ui/ui'
 import { carKeys } from '../../../lib/api/cars'
 import { deleteDriver, driverKeys, fetchDrivers } from '../../../lib/api/drivers'
-import type { EntityModalState } from './entity-modal-state'
+import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
 
 const EMPTY_DRIVERS: Driver[] = []
 

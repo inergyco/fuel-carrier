@@ -10,3 +10,5 @@ export {
   redirectToLoginPage,
 } from './redirect'
 
+export type { EntityModalState } from './entity-modal-state'
+

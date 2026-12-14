@@ -26,7 +26,7 @@ import {
   type CompanyUserFormInput,
   type CompanyUserFormModalMode,
   type CompanyUserFormOutput,
-} from './company-user-form.schema'
+} from '@fuel-carrier/web-ui/company-users'
 
 interface UseCompanyUserFormModalOptions {
   mode: CompanyUserFormModalMode

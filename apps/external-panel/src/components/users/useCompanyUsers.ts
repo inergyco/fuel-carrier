@@ -8,7 +8,7 @@ import {
   deleteCompanyUser,
   fetchCompanyUsers,
 } from '../../lib/api/company-users'
-import type { EntityModalState } from './entity-modal-state'
+import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
 
 const EMPTY_USERS: CompanyUser[] = []
 

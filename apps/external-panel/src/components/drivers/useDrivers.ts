@@ -6,7 +6,7 @@ import { isApiClientError } from '@fuel-carrier/web-ui/api'
 import { useMutation, useQuery, useQueryClient } from '@fuel-carrier/web-ui/query'
 import { useResourceListSearch, useToast } from '@fuel-carrier/web-ui/ui'
 import { deleteDriver, driverKeys, fetchDrivers } from '../../lib/api/drivers'
-import type { EntityModalState } from '../users/entity-modal-state'
+import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
 
 const EMPTY_DRIVERS: Driver[] = []
 

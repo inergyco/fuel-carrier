@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@fuel-carrier/web-ui/quer
 import { useResourceListSearch, useToast } from '@fuel-carrier/web-ui/ui'
 import { carKeys, deleteCar, fetchCars } from '../../lib/api/cars'
 import { driverKeys, fetchDrivers } from '../../lib/api/drivers'
-import type { EntityModalState } from '../users/entity-modal-state'
+import type { EntityModalState } from '@fuel-carrier/web-ui/utils'
 
 const EMPTY_CARS: Car[] = []
 export const CARS_PAGE_SIZE = 8
