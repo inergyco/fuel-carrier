@@ -191,15 +191,18 @@ export function decideFuelMovement(options: {
   return 'skip';
 }
 
-/** Whole transaction ids that fit in the cursor column. `0` is the power-off reset. */
+/**
+ * Device transaction ids are 1-based. Shift to zero once here, then keep that
+ * value for the cursor and movement rows. `0` is the power-off reset.
+ */
 export const toTrackedTransactionId = (
   value: number | undefined,
 ): number | null =>
   value != null &&
   Number.isSafeInteger(value) &&
-  value >= 0 &&
+  value >= 1 &&
   value <= POSTGRES_INT4_MAX
-    ? value
+    ? value - 1
     : null;
 
 const toCarFuelMovement = (row: {

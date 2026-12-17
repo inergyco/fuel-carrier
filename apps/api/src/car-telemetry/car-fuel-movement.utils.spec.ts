@@ -55,10 +55,11 @@ describe('car fuel movements', () => {
     ).toBe('record');
   });
 
-  it('accepts a zero transaction id and rejects values the cursor cannot store', () => {
-    expect(toTrackedTransactionId(0)).toBe(0);
-    expect(toTrackedTransactionId(125)).toBe(125);
+  it('stores the device transaction id as zero-indexed and rejects values the cursor cannot store', () => {
+    expect(toTrackedTransactionId(1)).toBe(0);
+    expect(toTrackedTransactionId(125)).toBe(124);
     expect(toTrackedTransactionId(undefined)).toBeNull();
+    expect(toTrackedTransactionId(0)).toBeNull();
     expect(toTrackedTransactionId(1.5)).toBeNull();
     expect(toTrackedTransactionId(-1)).toBeNull();
     expect(toTrackedTransactionId(2_147_483_648)).toBeNull();

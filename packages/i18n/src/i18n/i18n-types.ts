@@ -133,6 +133,11 @@ type RootTranslation = {
 			 * C​l​e​a​r​ ​d​a​t​e​ ​r​a​n​g​e
 			 */
 			clear: string
+			/**
+			 * R​a​n​g​e​ ​c​a​n​n​o​t​ ​e​x​c​e​e​d​ ​{​h​o​u​r​s​}​ ​h​o​u​r​s
+			 * @param {number} hours
+			 */
+			tooLong: RequiredParams<'hours'>
 		}
 		carOutput: {
 			/**
@@ -358,9 +363,13 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * L​i​t​e​r​s​ ​l​o​a​d​e​d​ ​o​r​ ​d​i​s​p​e​n​s​e​d​ ​w​h​e​n​ ​t​h​e​ ​d​e​v​i​c​e​ ​t​r​a​n​s​a​c​t​i​o​n​ ​a​d​v​a​n​c​e​s
+			 * L​i​t​e​r​s​ ​l​o​a​d​e​d​ ​o​r​ ​d​i​s​p​e​n​s​e​d
 			 */
 			subtitle: string
+			/**
+			 * B​a​c​k​ ​t​o​ ​v​e​h​i​c​l​e
+			 */
+			backToVehicle: string
 			/**
 			 * L​o​a​d​i​n​g​ ​f​u​e​l​ ​m​o​v​e​m​e​n​t​s​…
 			 */
@@ -4665,6 +4674,10 @@ export type TranslationFunctions = {
 			 * Clear date range
 			 */
 			clear: () => LocalizedString
+			/**
+			 * Range cannot exceed {hours} hours
+			 */
+			tooLong: (arg: { hours: number }) => LocalizedString
 		}
 		carOutput: {
 			/**
@@ -4890,9 +4903,13 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Liters loaded or dispensed when the device transaction advances
+			 * Liters loaded or dispensed
 			 */
 			subtitle: () => LocalizedString
+			/**
+			 * Back to vehicle
+			 */
+			backToVehicle: () => LocalizedString
 			/**
 			 * Loading fuel movements…
 			 */

@@ -34,6 +34,8 @@ export type AppBarHeading = {
 
 type LL = ReturnType<typeof useI18nContext>['LL']
 
+type CompanyCarSection = 'detail' | 'telemetry' | 'fuel-movements'
+
 const staticHeadings: Record<
   string,
   (LL: LL, firstName: string) => AppBarHeading
@@ -93,7 +95,7 @@ export function useAppBarHeading(
       car: carQuery.data,
       companyId: carRoute.companyId,
       carId: carRoute.carId,
-      isTelemetry: carRoute.telemetry,
+      section: carRoute.section,
       isNotFound:
         isCarNotFound ||
         (carQuery.data != null &&
@@ -136,18 +138,23 @@ function isCompanyEditPath(pathname: string): boolean {
   return /^\/companies\/[^/]+\/edit$/.test(pathname)
 }
 
+const parseCompanyCarSection = (
+  segment: string | undefined,
+): CompanyCarSection =>
+  segment === 'telemetry' || segment === 'fuel-movements' ? segment : 'detail'
+
 function getCompanyCarDetailRoute(pathname: string):
-  | { companyId: string; carId: string; telemetry: boolean }
+  | { companyId: string; carId: string; section: CompanyCarSection }
   | undefined {
   const match = pathname.match(
-    /^\/companies\/([^/]+)\/cars\/([^/]+)(\/telemetry)?$/,
+    /^\/companies\/([^/]+)\/cars\/([^/]+)(?:\/(telemetry|fuel-movements))?$/,
   )
   if (!match?.[1] || !match[2]) return undefined
 
   return {
     companyId: match[1],
     carId: match[2],
-    telemetry: Boolean(match[3]),
+    section: parseCompanyCarSection(match[3]),
   }
 }
 
@@ -219,14 +226,14 @@ function getCarDetailAppBarHeading({
   car,
   companyId,
   carId,
-  isTelemetry,
+  section,
   isNotFound,
   LL,
 }: {
   car: Car | undefined
   companyId: string
   carId: string
-  isTelemetry: boolean
+  section: CompanyCarSection
   isNotFound: boolean
   LL: LL
 }): AppBarHeading {
@@ -247,17 +254,22 @@ function getCarDetailAppBarHeading({
 
   const licensePlate = car?.licensePlate.trim()
 
-  if (isTelemetry) {
+  if (section === 'telemetry' || section === 'fuel-movements') {
+    const labels =
+      section === 'telemetry'
+        ? LL.common.carTelemetry
+        : LL.common.carFuelMovements
+
     return {
-      title: LL.common.carTelemetry.title(),
-      subtitle: LL.common.carTelemetry.subtitle(),
+      title: labels.title(),
+      subtitle: labels.subtitle(),
       licensePlate: licensePlate || undefined,
       showTitleWithPlate: Boolean(licensePlate),
       back: {
         to: '/companies/$companyId/cars/$carId',
         companyId,
         carId,
-        label: LL.common.carTelemetry.backToVehicle(),
+        label: labels.backToVehicle(),
       },
     }
   }

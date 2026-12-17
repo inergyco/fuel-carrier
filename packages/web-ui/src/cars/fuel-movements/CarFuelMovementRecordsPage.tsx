@@ -94,10 +94,6 @@ export function CarFuelMovementRecordsPage({
 
   return (
     <section className="rounded-2xl border border-base-content/8 bg-panel-card p-4 backdrop-blur-sm md:p-6">
-      <div className="mb-5 space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight">{labels.title()}</h2>
-        <p className="text-sm text-base-content/50">{labels.subtitle()}</p>
-      </div>
       <div className="mb-4 w-full min-w-0 sm:max-w-md">
         <LocalizedDateTimeRangePicker
           label={LL.common.dateRange.label()}

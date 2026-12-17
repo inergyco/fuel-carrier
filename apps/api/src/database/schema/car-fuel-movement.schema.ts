@@ -12,7 +12,8 @@ import { carTelemetryModeEnum } from './car-telemetry-history.schema';
 import { companies } from './companies.schema';
 
 /**
- * Last `transactionId` seen for a car.
+ * Last zero-indexed `transactionId` seen for a car.
+ * Inbound device ids are 1-based and are decremented once before they are stored or compared.
  * A power-off reset stores the lower value and does not create a movement.
  * The next sample is a movement only when its id is greater than this value.
  */
@@ -34,7 +35,7 @@ export const carFuelTransactionCursors = pgTable(
 
 /**
  * Load and dispense events sampled from telemetry.
- * One row per loading or dispensing sample whose `transactionId` rose.
+ * One row per loading or dispensing sample whose zero-indexed `transactionId` rose.
  */
 export const carFuelMovements = pgTable(
   'car_fuel_movements',
@@ -53,6 +54,7 @@ export const carFuelMovements = pgTable(
     pricePerLiter: doublePrecision('price_per_liter'),
     /** Device `fuel.wage` on the sample that advanced the transaction. */
     wage: doublePrecision('wage'),
+    /** Zero-indexed device transaction id (inbound id minus one). */
     transactionId: integer('transaction_id').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()

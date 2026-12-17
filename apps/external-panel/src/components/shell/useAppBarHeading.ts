@@ -16,6 +16,8 @@ export type AppBarHeading = {
 
 type LL = ReturnType<typeof useI18nContext>['LL']
 
+type CarDetailSection = 'detail' | 'telemetry' | 'fuel-movements'
+
 const staticHeadings: Record<
   string,
   (LL: LL, firstName: string) => AppBarHeading
@@ -64,7 +66,7 @@ export function useAppBarHeading(
     return getCarDetailAppBarHeading({
       car: carQuery.data,
       carId: carRoute.carId,
-      isTelemetry: carRoute.telemetry,
+      section: carRoute.section,
       isNotFound,
       LL,
     })
@@ -73,25 +75,30 @@ export function useAppBarHeading(
   return staticHeadings[pathname]?.(LL, firstName)
 }
 
+const parseCarDetailSection = (segment: string | undefined): CarDetailSection =>
+  segment === 'telemetry' || segment === 'fuel-movements' ? segment : 'detail'
+
 function getCarRoute(
   pathname: string,
-): { carId: string; telemetry: boolean } | undefined {
-  const match = pathname.match(/^\/panel\/cars\/([^/]+)(\/telemetry)?$/)
+): { carId: string; section: CarDetailSection } | undefined {
+  const match = pathname.match(
+    /^\/panel\/cars\/([^/]+)(?:\/(telemetry|fuel-movements))?$/,
+  )
   if (!match?.[1]) return undefined
 
-  return { carId: match[1], telemetry: Boolean(match[2]) }
+  return { carId: match[1], section: parseCarDetailSection(match[2]) }
 }
 
 function getCarDetailAppBarHeading({
   car,
   carId,
-  isTelemetry,
+  section,
   isNotFound,
   LL,
 }: {
   car: Car | undefined
   carId: string
-  isTelemetry: boolean
+  section: CarDetailSection
   isNotFound: boolean
   LL: LL
 }): AppBarHeading {
@@ -110,15 +117,20 @@ function getCarDetailAppBarHeading({
 
   const licensePlate = car?.licensePlate.trim()
 
-  if (isTelemetry) {
+  if (section === 'telemetry' || section === 'fuel-movements') {
+    const labels =
+      section === 'telemetry'
+        ? LL.common.carTelemetry
+        : LL.common.carFuelMovements
+
     return {
-      title: LL.common.carTelemetry.title(),
-      subtitle: LL.common.carTelemetry.subtitle(),
+      title: labels.title(),
+      subtitle: labels.subtitle(),
       licensePlate: licensePlate || undefined,
       showTitleWithPlate: Boolean(licensePlate),
       backTo: '/panel/cars/$carId',
       backCarId: carId,
-      backLabel: LL.common.carTelemetry.backToVehicle(),
+      backLabel: labels.backToVehicle(),
     }
   }
 

@@ -16,5 +16,6 @@ export type CarFuelMovement = {
   pricePerLiter?: number;
   /** `fuel.wage` from the same sample. */
   wage?: number;
+  /** Zero-indexed device transaction id (inbound id minus one). */
   transactionId: number;
 };

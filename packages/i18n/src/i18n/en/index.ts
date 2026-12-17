@@ -37,6 +37,7 @@ const en: BaseTranslation = {
       label: 'Date range',
       placeholder: 'Pick start and end',
       clear: 'Clear date range',
+      tooLong: 'Range cannot exceed {hours:number} hours',
     },
     carOutput: {
       active: 'Active',
@@ -101,7 +102,8 @@ const en: BaseTranslation = {
     carFuelMovements: {
       action: 'Fuel movements',
       title: 'Fuel movements',
-      subtitle: 'Liters loaded or dispensed when the device transaction advances',
+      subtitle: 'Liters loaded or dispensed',
+      backToVehicle: 'Back to vehicle',
       loading: 'Loading fuel movements…',
       empty: 'No fuel was loaded or dispensed in the selected time range.',
       emptyAll: 'No fuel movements have been recorded for this vehicle.',
