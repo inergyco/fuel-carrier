@@ -166,8 +166,9 @@ const en: BaseTranslation = {
     companyPricing: {
       title: 'Petrol price and fee ranges',
       subtitle:
-        'Set the petrol price and four liter-based fee bands (0–x, x–y, y–z, above z).',
+        'Set the petrol price, the maximum liters per dispense, and four liter-based fee bands (0–x, x–y, y–z, above z).',
       petrolPricePerLiter: 'Petrol price per liter',
+      dispenseLimitLiters: 'Max liters per dispense',
       priceGroup: 'Petrol price',
       thresholdsGroup: 'Liter thresholds',
       feesGroup: 'Fee amounts',
@@ -191,6 +192,8 @@ const en: BaseTranslation = {
       priceRange: 'Price must be greater than 0 and at most 1,000,000.',
       wageRange: 'Fee must be a whole number from 1 to 10,000.',
       thresholdRange: 'Threshold must be a whole number from 1 to 10,000.',
+      dispenseLimitRange:
+        'Max liters per dispense must be a whole number from 0 to 99.',
     },
     driverImage: {
       label: 'Photo',
@@ -250,7 +253,10 @@ const en: BaseTranslation = {
     companyPricingNumberInvalid: 'Must be a valid number',
     companyPricingNumberNegative: 'Must be zero or greater',
     companyPricingIncomplete:
-      'Petrol price and all fee range fields must be set together',
+      'Petrol price, dispense limit, and all fee range fields must be set together',
+    companyPricingDispenseLimitRequired: 'Max liters per dispense is required.',
+    companyPricingDispenseLimitRange:
+      'Max liters per dispense must be a whole number from 0 to 99.',
     companyPricingFeeThresholdOrder:
       'Fee thresholds must satisfy 0 < x < y < z',
     driverImageUrlTooLong: 'Photo URL must be at most {max:number} characters',

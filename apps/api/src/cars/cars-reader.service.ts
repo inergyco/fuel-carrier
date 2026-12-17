@@ -30,6 +30,7 @@ const EMPTY_CAR_PRICING = {
   feeXToY: null,
   feeYToZ: null,
   feeAboveZ: null,
+  dispenseLimitLiters: null,
 } as const;
 
 /** Car lookups that run inside an existing tenant (RLS) transaction. */
@@ -126,6 +127,7 @@ export function mapCarRow(
     feeXToY: pricing.feeXToY,
     feeYToZ: pricing.feeYToZ,
     feeAboveZ: pricing.feeAboveZ,
+    dispenseLimitLiters: pricing.dispenseLimitLiters,
     pendingPricing,
     deletedAt: row.deletedAt ? toIsoTimestamp(row.deletedAt) : null,
     createdAt: toIsoTimestamp(row.createdAt),

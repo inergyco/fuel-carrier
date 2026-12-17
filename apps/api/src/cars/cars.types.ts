@@ -43,4 +43,5 @@ export const CAR_AUDIT_FIELDS = [
   'feeXToY',
   'feeYToZ',
   'feeAboveZ',
+  'dispenseLimitLiters',
 ] as const satisfies readonly (keyof Car)[];

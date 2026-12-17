@@ -24,4 +24,14 @@ export class UpdateCarPricingRequestDto {
 
   @ApiPropertyOptional({ example: 300000, nullable: true })
   feeAboveZ!: number | null;
+
+  @ApiPropertyOptional({
+    example: 30,
+    nullable: true,
+    minimum: 0,
+    maximum: 99,
+    description:
+      'Max liters per dispense. Unsigned integer under 100 (uint16).',
+  })
+  dispenseLimitLiters!: number | null;
 }

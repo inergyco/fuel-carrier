@@ -562,13 +562,17 @@ type RootTranslation = {
 			 */
 			title: string
 			/**
-			 * S​e​t​ ​t​h​e​ ​p​e​t​r​o​l​ ​p​r​i​c​e​ ​a​n​d​ ​f​o​u​r​ ​l​i​t​e​r​-​b​a​s​e​d​ ​f​e​e​ ​b​a​n​d​s​ ​(​0​–​x​,​ ​x​–​y​,​ ​y​–​z​,​ ​a​b​o​v​e​ ​z​)​.
+			 * S​e​t​ ​t​h​e​ ​p​e​t​r​o​l​ ​p​r​i​c​e​,​ ​t​h​e​ ​m​a​x​i​m​u​m​ ​l​i​t​e​r​s​ ​p​e​r​ ​d​i​s​p​e​n​s​e​,​ ​a​n​d​ ​f​o​u​r​ ​l​i​t​e​r​-​b​a​s​e​d​ ​f​e​e​ ​b​a​n​d​s​ ​(​0​–​x​,​ ​x​–​y​,​ ​y​–​z​,​ ​a​b​o​v​e​ ​z​)​.
 			 */
 			subtitle: string
 			/**
 			 * P​e​t​r​o​l​ ​p​r​i​c​e​ ​p​e​r​ ​l​i​t​e​r
 			 */
 			petrolPricePerLiter: string
+			/**
+			 * M​a​x​ ​l​i​t​e​r​s​ ​p​e​r​ ​d​i​s​p​e​n​s​e
+			 */
+			dispenseLimitLiters: string
 			/**
 			 * P​e​t​r​o​l​ ​p​r​i​c​e
 			 */
@@ -653,6 +657,10 @@ type RootTranslation = {
 			 * T​h​r​e​s​h​o​l​d​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​1​0​,​0​0​0​.
 			 */
 			thresholdRange: string
+			/**
+			 * M​a​x​ ​l​i​t​e​r​s​ ​p​e​r​ ​d​i​s​p​e​n​s​e​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​0​ ​t​o​ ​9​9​.
+			 */
+			dispenseLimitRange: string
 		}
 		driverImage: {
 			/**
@@ -857,9 +865,17 @@ type RootTranslation = {
 		 */
 		companyPricingNumberNegative: string
 		/**
-		 * P​e​t​r​o​l​ ​p​r​i​c​e​ ​a​n​d​ ​a​l​l​ ​f​e​e​ ​r​a​n​g​e​ ​f​i​e​l​d​s​ ​m​u​s​t​ ​b​e​ ​s​e​t​ ​t​o​g​e​t​h​e​r
+		 * P​e​t​r​o​l​ ​p​r​i​c​e​,​ ​d​i​s​p​e​n​s​e​ ​l​i​m​i​t​,​ ​a​n​d​ ​a​l​l​ ​f​e​e​ ​r​a​n​g​e​ ​f​i​e​l​d​s​ ​m​u​s​t​ ​b​e​ ​s​e​t​ ​t​o​g​e​t​h​e​r
 		 */
 		companyPricingIncomplete: string
+		/**
+		 * M​a​x​ ​l​i​t​e​r​s​ ​p​e​r​ ​d​i​s​p​e​n​s​e​ ​i​s​ ​r​e​q​u​i​r​e​d​.
+		 */
+		companyPricingDispenseLimitRequired: string
+		/**
+		 * M​a​x​ ​l​i​t​e​r​s​ ​p​e​r​ ​d​i​s​p​e​n​s​e​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​0​ ​t​o​ ​9​9​.
+		 */
+		companyPricingDispenseLimitRange: string
 		/**
 		 * F​e​e​ ​t​h​r​e​s​h​o​l​d​s​ ​m​u​s​t​ ​s​a​t​i​s​f​y​ ​0​ ​<​ ​x​ ​<​ ​y​ ​<​ ​z
 		 */
@@ -5078,13 +5094,17 @@ export type TranslationFunctions = {
 			 */
 			title: () => LocalizedString
 			/**
-			 * Set the petrol price and four liter-based fee bands (0–x, x–y, y–z, above z).
+			 * Set the petrol price, the maximum liters per dispense, and four liter-based fee bands (0–x, x–y, y–z, above z).
 			 */
 			subtitle: () => LocalizedString
 			/**
 			 * Petrol price per liter
 			 */
 			petrolPricePerLiter: () => LocalizedString
+			/**
+			 * Max liters per dispense
+			 */
+			dispenseLimitLiters: () => LocalizedString
 			/**
 			 * Petrol price
 			 */
@@ -5169,6 +5189,10 @@ export type TranslationFunctions = {
 			 * Threshold must be a whole number from 1 to 10,000.
 			 */
 			thresholdRange: () => LocalizedString
+			/**
+			 * Max liters per dispense must be a whole number from 0 to 99.
+			 */
+			dispenseLimitRange: () => LocalizedString
 		}
 		driverImage: {
 			/**
@@ -5357,9 +5381,17 @@ export type TranslationFunctions = {
 		 */
 		companyPricingNumberNegative: () => LocalizedString
 		/**
-		 * Petrol price and all fee range fields must be set together
+		 * Petrol price, dispense limit, and all fee range fields must be set together
 		 */
 		companyPricingIncomplete: () => LocalizedString
+		/**
+		 * Max liters per dispense is required.
+		 */
+		companyPricingDispenseLimitRequired: () => LocalizedString
+		/**
+		 * Max liters per dispense must be a whole number from 0 to 99.
+		 */
+		companyPricingDispenseLimitRange: () => LocalizedString
 		/**
 		 * Fee thresholds must satisfy 0 < x < y < z
 		 */

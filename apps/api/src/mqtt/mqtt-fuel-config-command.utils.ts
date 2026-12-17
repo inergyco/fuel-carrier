@@ -2,6 +2,8 @@ import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import {
   CAR_FUELING_COMMAND_ID,
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX,
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN,
   CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
   CAR_FUEL_CONFIG_INT_MAX,
   CAR_FUEL_CONFIG_INT_MIN,
@@ -48,6 +50,11 @@ const fuelConfigSchema = z.object({
     wholeNumberInRange,
     wholeNumberInRange,
   ]),
+  dispenseLimitLiters: z
+    .number()
+    .int()
+    .min(CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN)
+    .max(CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX),
 });
 
 const fuelConfigCommandPayloadSchema = z.object({
@@ -203,6 +210,7 @@ export function toCarFuelConfig(pricing: CarPricing): CarFuelConfigFromPricing {
     message: CarFuelConfigFieldErrors.THRESHOLD_RANGE,
     fields,
   });
+  const dispenseLimitLiters = readDispenseLimit(pricing, fields);
 
   if (
     thresholds.length === THRESHOLD_FIELDS.length &&
@@ -219,7 +227,8 @@ export function toCarFuelConfig(pricing: CarPricing): CarFuelConfigFromPricing {
   if (
     fields.length > 0 ||
     wage.length !== WAGE_FIELDS.length ||
-    thresholds.length !== THRESHOLD_FIELDS.length
+    thresholds.length !== THRESHOLD_FIELDS.length ||
+    dispenseLimitLiters == null
   ) {
     return { fields };
   }
@@ -234,6 +243,7 @@ export function toCarFuelConfig(pricing: CarPricing): CarFuelConfigFromPricing {
         thresholds[2],
         CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
       ],
+      dispenseLimitLiters,
     },
   };
 }
@@ -278,6 +288,26 @@ function readWholeNumbers(options: {
   }
 
   return values;
+}
+
+function readDispenseLimit(
+  pricing: CarPricing,
+  fields: ApiFieldError[],
+): number | null {
+  const whole = toWholeNumber(pricing.dispenseLimitLiters as number);
+  if (
+    whole == null ||
+    whole < CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN ||
+    whole > CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX
+  ) {
+    fields.push({
+      field: 'dispenseLimitLiters',
+      message: CarFuelConfigFieldErrors.DISPENSE_LIMIT_RANGE,
+    });
+    return null;
+  }
+
+  return whole;
 }
 
 function thresholdsIncrease(thresholds: number[]): boolean {

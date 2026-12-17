@@ -1,6 +1,10 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import {
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX,
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN,
+} from '@fuel-carrier/shared-types'
 import type { ReactNode } from 'react'
-import type { FieldValues } from 'react-hook-form'
+import { useWatch, type FieldValues } from 'react-hook-form'
 import { FieldsetLegend } from './FieldsetLegend'
 import { FormInput } from './FormInput'
 
@@ -19,6 +23,7 @@ const FEE_FIELDS = [
 
 const PRICING_FIELDS = [
   'petrolPricePerLiter',
+  'dispenseLimitLiters',
   ...THRESHOLD_FIELDS,
   ...FEE_FIELDS,
 ] as const
@@ -35,9 +40,14 @@ export function CompanyPricingFields({
 }: CompanyPricingFieldsProps) {
   const { LL } = useI18nContext()
   const labels = LL.common.companyPricing
+  const otherPricing = useWatch<FieldValues>({
+    name: ['petrolPricePerLiter', ...THRESHOLD_FIELDS, ...FEE_FIELDS],
+  })
+  const dispenseLimitRequired = hasPricingValue(otherPricing)
 
   const fieldLabels: Record<PricingFieldName, string> = {
     petrolPricePerLiter: labels.petrolPricePerLiter(),
+    dispenseLimitLiters: labels.dispenseLimitLiters(),
     feeThresholdX: labels.feeThresholdX(),
     feeThresholdY: labels.feeThresholdY(),
     feeThresholdZ: labels.feeThresholdZ(),
@@ -57,6 +67,23 @@ export function CompanyPricingFields({
         inputMode="decimal"
         step="any"
         min={0}
+        dir="ltr"
+      />
+    )
+  }
+
+  function renderDispenseLimitField() {
+    return (
+      <FormInput<FieldValues>
+        name="dispenseLimitLiters"
+        label={fieldLabels.dispenseLimitLiters}
+        type="number"
+        inputMode="numeric"
+        step={1}
+        min={CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN}
+        max={CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX}
+        required={dispenseLimitRequired}
+        digitsOnly
         dir="ltr"
       />
     )
@@ -83,8 +110,9 @@ export function CompanyPricingFields({
 
       {renderGroup(
         labels.priceGroup(),
-        <div className="">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {renderNumberField('petrolPricePerLiter')}
+          {renderDispenseLimitField()}
         </div>,
       )}
 
@@ -113,6 +141,7 @@ export type CompanyPricingFormValues = Record<
 export function emptyCompanyPricingFormValues(): CompanyPricingFormValues {
   return {
     petrolPricePerLiter: '',
+    dispenseLimitLiters: '',
     feeThresholdX: '',
     feeThresholdY: '',
     feeThresholdZ: '',
@@ -125,6 +154,7 @@ export function emptyCompanyPricingFormValues(): CompanyPricingFormValues {
 
 export function companyPricingToFormValues(pricing: {
   petrolPricePerLiter: number | null
+  dispenseLimitLiters: number | null
   feeThresholdX: number | null
   feeThresholdY: number | null
   feeThresholdZ: number | null
@@ -135,6 +165,7 @@ export function companyPricingToFormValues(pricing: {
 }): CompanyPricingFormValues {
   return {
     petrolPricePerLiter: pricing.petrolPricePerLiter ?? '',
+    dispenseLimitLiters: pricing.dispenseLimitLiters ?? '',
     feeThresholdX: pricing.feeThresholdX ?? '',
     feeThresholdY: pricing.feeThresholdY ?? '',
     feeThresholdZ: pricing.feeThresholdZ ?? '',
@@ -143,4 +174,11 @@ export function companyPricingToFormValues(pricing: {
     feeYToZ: pricing.feeYToZ ?? '',
     feeAboveZ: pricing.feeAboveZ ?? '',
   }
+}
+
+function hasPricingValue(values: unknown) {
+  return (
+    Array.isArray(values) &&
+    values.some((value) => value !== '' && value != null)
+  )
 }

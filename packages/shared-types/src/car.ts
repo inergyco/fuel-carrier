@@ -45,6 +45,8 @@ export type Car = {
   feeYToZ: number | null;
   /** Fee for above z liters. */
   feeAboveZ: number | null;
+  /** Max liters on one dispense. Unsigned integer under 100; null when unset. */
+  dispenseLimitLiters: number | null;
   /** ISO-8601 timestamptz when soft-deleted; null while live. */
   deletedAt: string | null;
   /** ISO-8601 timestamptz from the API. */
@@ -69,6 +71,7 @@ export type CarPricing = Pick<
   | 'feeXToY'
   | 'feeYToZ'
   | 'feeAboveZ'
+  | 'dispenseLimitLiters'
 >;
 
 /** Pricing save. `awaitingTruckAck` means the truck has not confirmed yet. */

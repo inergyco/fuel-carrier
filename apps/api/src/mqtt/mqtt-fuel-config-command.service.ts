@@ -226,6 +226,7 @@ export class MqttFuelConfigCommandService extends MqttAckCommandService<MqttFuel
           pricePerLiter: fuelConfig.pricePerLiter,
           wage: fuelConfig.wage,
           volumeThresholdLiters: fuelConfig.volumeThresholdLiters,
+          dispenseLimitLiters: fuelConfig.dispenseLimitLiters,
           message: result.message,
         },
       },

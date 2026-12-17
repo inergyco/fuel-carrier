@@ -1,4 +1,8 @@
-import type { CarPricing } from "@fuel-carrier/shared-types";
+import {
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX,
+  CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN,
+  type CarPricing,
+} from "@fuel-carrier/shared-types";
 import { z, type RefinementCtx } from "zod";
 
 export const CAR_PRICING_KEYS = [
@@ -10,6 +14,7 @@ export const CAR_PRICING_KEYS = [
   "feeXToY",
   "feeYToZ",
   "feeAboveZ",
+  "dispenseLimitLiters",
 ] as const satisfies readonly (keyof CarPricing)[];
 
 export type CarPricingValidationMessages = {
@@ -17,6 +22,8 @@ export type CarPricingValidationMessages = {
   numberNegative: string;
   pricingIncomplete: string;
   feeThresholdOrder: string;
+  dispenseLimitRequired: string;
+  dispenseLimitRange: string;
 };
 
 function toNullableNumber(value: unknown): unknown {
@@ -64,6 +71,34 @@ function nullableNonNegativeNumber(messages: CarPricingValidationMessages) {
   });
 }
 
+function nullableDispenseLimit(messages: CarPricingValidationMessages) {
+  return z.unknown().transform(function parseDispenseLimit(
+    value,
+    ctx,
+  ): number | null {
+    const parsed = toNullableNumber(value);
+    if (parsed === null) {
+      return null;
+    }
+
+    if (typeof parsed !== "number" || !Number.isFinite(parsed)) {
+      ctx.addIssue({ code: "custom", message: messages.numberInvalid });
+      return z.NEVER;
+    }
+
+    if (
+      !Number.isInteger(parsed) ||
+      parsed < CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN ||
+      parsed > CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX
+    ) {
+      ctx.addIssue({ code: "custom", message: messages.dispenseLimitRange });
+      return z.NEVER;
+    }
+
+    return parsed;
+  });
+}
+
 export function carPricingObjectSchema(messages: CarPricingValidationMessages) {
   const field = nullableNonNegativeNumber(messages);
 
@@ -76,6 +111,7 @@ export function carPricingObjectSchema(messages: CarPricingValidationMessages) {
     feeXToY: field,
     feeYToZ: field,
     feeAboveZ: field,
+    dispenseLimitLiters: nullableDispenseLimit(messages),
   });
 }
 
@@ -112,7 +148,10 @@ export function refineCarPricing(
       if (data[key] === null) {
         ctx.addIssue({
           code: "custom",
-          message: messages.pricingIncomplete,
+          message:
+            key === "dispenseLimitLiters"
+              ? messages.dispenseLimitRequired
+              : messages.pricingIncomplete,
           path: [key],
         });
       }
@@ -161,8 +200,10 @@ const defaultPricingMessages: CarPricingValidationMessages = {
   numberInvalid: "Must be a valid number",
   numberNegative: "Must be zero or greater",
   pricingIncomplete:
-    "Petrol price and all fee range fields must be set together",
+    "Petrol price, dispense limit, and all fee range fields must be set together",
   feeThresholdOrder: "Fee thresholds must satisfy 0 < x < y < z",
+  dispenseLimitRequired: "Max liters per dispense is required",
+  dispenseLimitRange: "Max liters per dispense must be a whole number from 0 to 99",
 };
 
 export const updateCarPricingDtoSchema: z.ZodType<CarPricing> =

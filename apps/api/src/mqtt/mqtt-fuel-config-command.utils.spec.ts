@@ -20,6 +20,7 @@ const pricing: CarPricing = {
   feeXToY: 350,
   feeYToZ: 350,
   feeAboveZ: 350,
+  dispenseLimitLiters: 30,
 };
 
 describe('mqtt-fuel-config-command.utils', () => {
@@ -35,6 +36,7 @@ describe('mqtt-fuel-config-command.utils', () => {
           100,
           CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
         ],
+        dispenseLimitLiters: 30,
       },
     });
 
@@ -101,6 +103,27 @@ describe('mqtt-fuel-config-command.utils', () => {
         { field: 'feeThresholdZ', message: 'threshold-range' },
       ],
     });
+
+    expect(
+      toCarFuelConfig({
+        ...pricing,
+        dispenseLimitLiters: 100,
+      }),
+    ).toEqual({
+      fields: [
+        { field: 'dispenseLimitLiters', message: 'dispense-limit-range' },
+      ],
+    });
+    expect(
+      toCarFuelConfig({
+        ...pricing,
+        dispenseLimitLiters: 30.5,
+      }),
+    ).toEqual({
+      fields: [
+        { field: 'dispenseLimitLiters', message: 'dispense-limit-range' },
+      ],
+    });
   });
 
   it('parses a successful fuel-config-ack', () => {
@@ -124,6 +147,7 @@ describe('mqtt-fuel-config-command.utils', () => {
             100,
             CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
           ],
+          dispenseLimitLiters: 30,
         },
         message: 'programmed and verified',
         deviceTime: '2026-11-13T18:05:00+03:30',
@@ -145,6 +169,7 @@ describe('mqtt-fuel-config-command.utils', () => {
           100,
           CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
         ],
+        dispenseLimitLiters: 30,
       },
       deviceTime: '2026-11-13T18:05:00+03:30',
     });

@@ -168,8 +168,9 @@ const fa: Translation = {
       title: "قیمت بنزین و بازه‌های کارمزد",
       // Isolate each Latin range (LRI/PDI) so RTL lists ۰–x, then x–y, then y–z.
       subtitle:
-        "قیمت بنزین و چهار بازه کارمزد بر اساس لیتر (\u2066۰–x\u2069، \u2066x–y\u2069، \u2066y–z\u2069 و بالاتر از z) را تنظیم کنید.",
+        "قیمت بنزین، حداکثر لیتر در هر سوخت‌گیری و چهار بازه کارمزد بر اساس لیتر (\u2066۰–x\u2069، \u2066x–y\u2069، \u2066y–z\u2069 و بالاتر از z) را تنظیم کنید.",
       petrolPricePerLiter: "قیمت بنزین به ازای هر لیتر",
+      dispenseLimitLiters: "حداکثر لیتر در هر سوخت‌گیری",
       priceGroup: "قیمت بنزین",
       thresholdsGroup: "آستانه‌های لیتر",
       feesGroup: "مبالغ کارمزد",
@@ -193,6 +194,8 @@ const fa: Translation = {
       priceRange: "قیمت باید بزرگ‌تر از صفر و حداکثر ۱٬۰۰۰٬۰۰۰ باشد.",
       wageRange: "کارمزد باید عدد صحیح از ۱ تا ۱۰٬۰۰۰ باشد.",
       thresholdRange: "آستانه باید عدد صحیح از ۱ تا ۱۰٬۰۰۰ باشد.",
+      dispenseLimitRange:
+        "حداکثر لیتر در هر سوخت‌گیری باید عدد صحیح از ۰ تا ۹۹ باشد.",
     },
     driverImage: {
       label: "تصویر",
@@ -250,7 +253,11 @@ const fa: Translation = {
     companyPricingNumberInvalid: "باید یک عدد معتبر باشد",
     companyPricingNumberNegative: "باید صفر یا بیشتر باشد",
     companyPricingIncomplete:
-      "قیمت بنزین و همه فیلدهای بازه کارمزد باید با هم تنظیم شوند",
+      "قیمت بنزین، حداکثر لیتر سوخت‌گیری و همه فیلدهای بازه کارمزد باید با هم تنظیم شوند",
+    companyPricingDispenseLimitRequired:
+      "حداکثر لیتر در هر سوخت‌گیری الزامی است.",
+    companyPricingDispenseLimitRange:
+      "حداکثر لیتر در هر سوخت‌گیری باید عدد صحیح از ۰ تا ۹۹ باشد.",
     companyPricingFeeThresholdOrder:
       "آستانه‌های کارمزد باید شرط \u2066۰ < x < y < z\u2069 را داشته باشند",
     driverImageUrlTooLong: "آدرس تصویر باید حداکثر {max} کاراکتر باشد",

@@ -14,6 +14,7 @@ type CarPricingColumnUpdate = Pick<
   | 'feeXToY'
   | 'feeYToZ'
   | 'feeAboveZ'
+  | 'dispenseLimitLiters'
 >;
 
 export type CarPricingUpsert = {
@@ -52,4 +53,5 @@ const toCarPricingColumns = (
   feeXToY: pricing.feeXToY,
   feeYToZ: pricing.feeYToZ,
   feeAboveZ: pricing.feeAboveZ,
+  dispenseLimitLiters: pricing.dispenseLimitLiters,
 });

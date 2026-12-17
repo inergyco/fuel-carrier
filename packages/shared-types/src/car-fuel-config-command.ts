@@ -17,6 +17,7 @@ export const CarFuelConfigFieldErrors = {
   WAGE_RANGE: "wage-range",
   THRESHOLD_RANGE: "threshold-range",
   THRESHOLD_ORDER: "threshold-order",
+  DISPENSE_LIMIT_RANGE: "dispense-limit-range",
 } as const;
 
 export type CarFuelConfigFieldError =
@@ -30,6 +31,13 @@ export const CAR_FUEL_CONFIG_INT_MAX = 9_000;
 export const CAR_FUEL_CONFIG_PRICE_MAX = 1_000_000;
 
 /**
+ * `dispenseLimitLiters` is an unsigned integer under 100.
+ * Stored as a 16-bit integer (`uint16`).
+ */
+export const CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN = 0;
+export const CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX = 99;
+
+/**
  * Fourth `volumeThresholdLiters` entry. The pricing form only has three
  * breakpoints; firmware ignores this value and we send the SDD maximum so
  * the four-element contract stays valid.
@@ -41,6 +49,8 @@ export type CarFuelConfig = {
   pricePerLiter: number;
   wage: [number, number, number, number];
   volumeThresholdLiters: [number, number, number, number];
+  /** Max liters allowed on one dispense. Unsigned integer under 100. */
+  dispenseLimitLiters: number;
 };
 
 /** Result after the truck replies on `telemetry/<uuid>/fuel-config-ack`. */

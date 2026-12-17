@@ -49,6 +49,9 @@ export function CarPricingModal({
         numberNegative: LL.validation.companyPricingNumberNegative(),
         pricingIncomplete: LL.validation.companyPricingIncomplete(),
         feeThresholdOrder: LL.validation.companyPricingFeeThresholdOrder(),
+        dispenseLimitRequired:
+          LL.validation.companyPricingDispenseLimitRequired(),
+        dispenseLimitRange: LL.validation.companyPricingDispenseLimitRange(),
       }),
     [LL],
   )
@@ -162,6 +165,8 @@ function applyPricingSaveError(
         LL.common.companyPricing.thresholdRange,
       [CarFuelConfigFieldErrors.THRESHOLD_ORDER]: () =>
         LL.validation.companyPricingFeeThresholdOrder(),
+      [CarFuelConfigFieldErrors.DISPENSE_LIMIT_RANGE]:
+        LL.common.companyPricing.dispenseLimitRange,
     },
     fallbackMessage: LL.common.companyPricing.saveFailed(),
   })
