@@ -11,6 +11,7 @@ import {
   AuditActions,
   AuditEntityType,
 } from '@fuel-carrier/shared-types';
+import { AuthSessionService } from '../auth/auth-session.service';
 import { hashPassword } from '../auth/password.utils';
 import { AuditLogService } from '../audit-logs/audit-log.service';
 import {
@@ -66,6 +67,7 @@ export class CompanyUsersService {
     @Inject(COMPANY_USER_IMAGE_STORAGE)
     private readonly companyUserImageStorage: ImageStorage,
     private readonly imageUrls: ImageUrlService,
+    private readonly authSessions: AuthSessionService,
   ) {}
 
   async list(
@@ -195,8 +197,10 @@ export class CompanyUsersService {
     id: string,
     dto: UpdateCompanyUserPayload,
   ): Promise<CompanyUser> {
+    let endSessionsForUserId: string | undefined;
+
     try {
-      return await this.tenantDb.run(context, async (tx) => {
+      const companyUser = await this.tenantDb.run(context, async (tx) => {
         const existing = await findLiveCompanyUserForContext(tx, context, id);
 
         if (!existing) {
@@ -292,8 +296,18 @@ export class CompanyUsersService {
           ),
         });
 
+        if (passwordHash) {
+          endSessionsForUserId = existing.userId;
+        }
+
         return this._presentCompanyUser(companyUser);
       });
+
+      if (endSessionsForUserId) {
+        await this.authSessions.endAllSessions(endSessionsForUserId);
+      }
+
+      return companyUser;
     } catch (error) {
       rethrowPostgresError(error, COMPANY_USER_POSTGRES_MAPPINGS);
     }
@@ -310,7 +324,9 @@ export class CompanyUsersService {
   ): Promise<CompanyUser> {
     const storedImageUrl = this.imageUrls.normalizeToStored(imageUrl);
     const existing = await this.getById(context, id);
-    const previousImageUrl = this.imageUrls.normalizeToStored(existing.imageUrl);
+    const previousImageUrl = this.imageUrls.normalizeToStored(
+      existing.imageUrl,
+    );
 
     if (previousImageUrl === storedImageUrl) {
       return existing;

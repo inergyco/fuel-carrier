@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 import type { StringValue } from 'ms';
 import { AccessTokenService } from './access-token.service';
 import { AuthService } from './auth.service';
+import { AuthSessionService } from './auth-session.service';
 import { JwtStrategy } from './jwt.strategy';
 import { LocalAdminStrategy } from './local-admin.strategy';
 import { LocalCompanyStrategy } from './local-company.strategy';
@@ -30,6 +31,7 @@ import { CompanyUserAdminGuard } from './company-user-admin.guard';
     }),
   ],
   providers: [
+    AuthSessionService,
     AuthService,
     AccessTokenService,
     LoginAttemptService,
@@ -43,6 +45,7 @@ import { CompanyUserAdminGuard } from './company-user-admin.guard';
     CompanyUserAdminGuard,
   ],
   exports: [
+    AuthSessionService,
     AuthService,
     JwtModule,
     RolesGuard,

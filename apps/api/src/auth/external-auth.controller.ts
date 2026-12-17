@@ -72,7 +72,7 @@ export class ExternalAuthController {
     @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<AuthPayload> {
     await this.loginAttempts.recordSuccess(request);
-    this._setAuthCookie(res, user);
+    await this._setAuthCookie(res, user);
 
     return this.auditLogService
       .record(tenantContextFromSession(user), {
@@ -146,7 +146,7 @@ export class ExternalAuthController {
     );
 
     await this.authService.revokeAccessToken(getRequestAccessToken(request));
-    this._setAuthCookie(res, updated);
+    await this._setAuthCookie(res, updated);
 
     await this.auditLogService.record(tenantContextFromSession(updated), {
       action: AuditActions.AUTH_PASSWORD_CHANGED,
@@ -165,8 +165,11 @@ export class ExternalAuthController {
     return { user: updated };
   }
 
-  private _setAuthCookie(res: FastifyReply, user: AuthSession): void {
-    const token = this.authService.signToken(user);
+  private async _setAuthCookie(
+    res: FastifyReply,
+    user: AuthSession,
+  ): Promise<void> {
+    const token = await this.authService.signToken(user);
 
     void res.setCookie(this.authService.getExternalAuthCookieName(), token, {
       httpOnly: true,

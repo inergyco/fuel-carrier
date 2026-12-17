@@ -14,8 +14,13 @@ export type JwtPayload = {
   firstName: string;
   lastName: string;
   mustChangePassword?: boolean;
-  /** Unique id of this token (jwt `jti`). Used to revoke on logout. */
+  /** Unique id of this token (jwt `jti`). Revoked individually on logout. */
   jti: string;
+  /**
+   * `users.auth_session_version` at issue time.
+   * A password change bumps the row so every older token stops working.
+   */
+  sv: number;
   /** Unix expiry from the signed token. */
   exp?: number;
 };

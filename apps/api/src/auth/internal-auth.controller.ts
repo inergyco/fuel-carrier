@@ -59,7 +59,7 @@ export class InternalAuthController {
     @Res({ passthrough: true }) res: FastifyReply,
   ): Promise<AuthPayload> {
     await this.loginAttempts.recordSuccess(request);
-    const token = this.authService.signToken(user);
+    const token = await this.authService.signToken(user);
 
     void res.setCookie(this.authService.getInternalAuthCookieName(), token, {
       httpOnly: true,

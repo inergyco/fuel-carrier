@@ -13,6 +13,7 @@ import { admins } from '../database/schema/admins.schema';
 import { companyUsers } from '../database/schema/company-users.schema';
 import type { JwtPayload } from './auth.types';
 import type { AccessTokenClaims } from './access-token.constants';
+import { AuthSessionService } from './auth-session.service';
 import { AccessTokenService } from './access-token.service';
 import { getAuthCookieMaxAgeMs } from './cookie.utils';
 import { createApiException } from '../common/exceptions/api.exception';
@@ -27,6 +28,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly accessTokens: AccessTokenService,
     private readonly imageUrls: ImageUrlService,
+    private readonly authSessions: AuthSessionService,
   ) {}
 
   async validateAdminCredentials(
@@ -99,11 +101,19 @@ export class AuthService {
    * Company-user authz claims (`companyUserLevel`, `mustChangePassword`,
    * `companyId`, profile) are always reloaded from the DB so demotion /
    * forced password change take effect before JWT expiry (SEC-01).
+   * `sv` must match `users.auth_session_version`. A password change bumps
+   * that number and ends every token for the account. Logout revokes only
+   * the current token's `jti`.
    */
   async resolveSessionFromJwtPayload(
     payload: JwtPayload,
   ): Promise<AuthSession | null> {
     if (await this.isAccessTokenRevoked(payload.jti)) {
+      return null;
+    }
+
+    const sessionVersion = await this.authSessions.readVersion(payload.sub);
+    if (sessionVersion == null || payload.sv !== sessionVersion) {
       return null;
     }
 
@@ -165,6 +175,8 @@ export class AuthService {
         ),
       );
 
+    await this.authSessions.endAllSessions(session.userId);
+
     return this._presentCompanyUserSession(
       mapCompanyUserSession({
         ...companyUser,
@@ -220,7 +232,16 @@ export class AuthService {
     return this.configService.getOrThrow<string>('JWT_EXPIRES_IN');
   }
 
-  signToken(session: AuthSession): string {
+  async signToken(session: AuthSession): Promise<string> {
+    const sv = await this.authSessions.readVersion(session.userId);
+    if (sv == null) {
+      throw createApiException(
+        HttpStatus.UNAUTHORIZED,
+        ApiErrorCode.UNAUTHORIZED,
+        'Session is no longer valid',
+      );
+    }
+
     const payload: JwtPayload = {
       sub: session.userId,
       role: session.role,
@@ -231,6 +252,7 @@ export class AuthService {
       lastName: session.lastName,
       mustChangePassword: session.mustChangePassword,
       jti: randomUUID(),
+      sv,
     };
 
     return this.jwtService.sign(payload);

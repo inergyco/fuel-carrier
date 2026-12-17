@@ -9,6 +9,9 @@ export function revokedAccessTokenKey(jti: string): string {
   return `auth-revoked:${jti}`;
 }
 
+/** Redis pub/sub so every API process drops live sockets for that user. */
+export const AUTH_SESSION_ENDED_CHANNEL = 'auth-session-ended';
+
 export function remainingTokenTtlSeconds(
   exp: number | undefined,
   fallbackSeconds: number,

@@ -1,5 +1,6 @@
-import { Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import Redis from 'ioredis';
 import {
   ConnectedSocket,
   OnGatewayConnection,
@@ -13,9 +14,11 @@ import {
 } from '@fuel-carrier/shared-types/car-telemetry';
 import { UserRole } from '@fuel-carrier/shared-types/user-role';
 import { Server, Socket } from 'socket.io';
+import { AUTH_SESSION_ENDED_CHANNEL } from '../auth/access-token.constants';
 import { AuthService } from '../auth/auth.service';
 import type { JwtPayload } from '../auth/auth.types';
 import { getCookieValue } from '../common/cookie-header.utils';
+import { REDIS } from '../redis/redis.tokens';
 import {
   CarTelemetryRealtimeService,
   INTERNAL_CAR_TELEMETRY_ROOM,
@@ -42,6 +45,7 @@ export class CarTelemetryGateway
 {
   private readonly logger = new Logger(CarTelemetryGateway.name);
   private unsubscribeRealtime: (() => void) | null = null;
+  private sessionEndedSubscriber: Redis | null = null;
 
   @WebSocketServer()
   server!: Server;
@@ -50,17 +54,31 @@ export class CarTelemetryGateway
     private readonly jwtService: JwtService,
     private readonly authService: AuthService,
     private readonly realtime: CarTelemetryRealtimeService,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
-  onModuleInit(): void {
+  async onModuleInit(): Promise<void> {
     this.unsubscribeRealtime = this.realtime.onEvent((event) => {
       this._fanOut(event);
     });
+
+    this.sessionEndedSubscriber = this.redis.duplicate();
+    this.sessionEndedSubscriber.on('message', (channel, message) =>
+      this._handleSessionEndedMessage(channel, message),
+    );
+    await this.sessionEndedSubscriber.subscribe(AUTH_SESSION_ENDED_CHANNEL);
   }
 
-  onModuleDestroy(): void {
+  async onModuleDestroy(): Promise<void> {
     this.unsubscribeRealtime?.();
     this.unsubscribeRealtime = null;
+
+    if (!this.sessionEndedSubscriber) {
+      return;
+    }
+
+    await this.sessionEndedSubscriber.quit();
+    this.sessionEndedSubscriber = null;
   }
 
   async handleConnection(
@@ -89,6 +107,25 @@ export class CarTelemetryGateway
     this.logger.debug(
       `WS client ${client.id} joined company ${session.companyId}`,
     );
+  }
+
+  private _handleSessionEndedMessage(channel: string, message: string): void {
+    if (channel !== AUTH_SESSION_ENDED_CHANNEL) {
+      return;
+    }
+
+    const userId = readEndedSessionUserId(message);
+    if (!userId || !this.server) {
+      return;
+    }
+
+    for (const socket of getConnectedSockets(this.server)) {
+      if (socket.data.session?.userId !== userId) {
+        continue;
+      }
+
+      socket.disconnect(true);
+    }
   }
 
   private _fanOut(event: CarTelemetryRealtimeEvent): void {
@@ -166,6 +203,33 @@ export class CarTelemetryGateway
       return null;
     }
   }
+}
+
+function readEndedSessionUserId(message: string): string | null {
+  try {
+    const body = JSON.parse(message) as { userId?: unknown };
+    return typeof body.userId === 'string' && body.userId.length > 0
+      ? body.userId
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getConnectedSockets(server: Server): SocketWithSession[] {
+  const sockets = server.sockets as
+    | Map<string, SocketWithSession>
+    | { sockets?: Map<string, SocketWithSession> };
+
+  if (sockets instanceof Map) {
+    return [...sockets.values()];
+  }
+
+  if (sockets.sockets instanceof Map) {
+    return [...sockets.sockets.values()];
+  }
+
+  return [];
 }
 
 function firstQueryValue(value: string | string[] | undefined): string | null {
