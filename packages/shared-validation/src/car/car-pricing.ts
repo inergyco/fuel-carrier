@@ -1,6 +1,8 @@
 import {
   CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX,
   CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN,
+  CAR_FUEL_CONFIG_INT_MIN,
+  CAR_FUEL_CONFIG_THRESHOLD_MAX,
   type CarPricing,
 } from "@fuel-carrier/shared-types";
 import { z, type RefinementCtx } from "zod";
@@ -22,6 +24,7 @@ export type CarPricingValidationMessages = {
   numberNegative: string;
   pricingIncomplete: string;
   feeThresholdOrder: string;
+  thresholdRange: string;
   dispenseLimitRequired: string;
   dispenseLimitRange: string;
 };
@@ -71,6 +74,34 @@ function nullableNonNegativeNumber(messages: CarPricingValidationMessages) {
   });
 }
 
+function nullableThreshold(messages: CarPricingValidationMessages) {
+  return z.unknown().transform(function parseThreshold(
+    value,
+    ctx,
+  ): number | null {
+    const parsed = toNullableNumber(value);
+    if (parsed === null) {
+      return null;
+    }
+
+    if (typeof parsed !== "number" || !Number.isFinite(parsed)) {
+      ctx.addIssue({ code: "custom", message: messages.numberInvalid });
+      return z.NEVER;
+    }
+
+    if (
+      !Number.isInteger(parsed) ||
+      parsed < CAR_FUEL_CONFIG_INT_MIN ||
+      parsed > CAR_FUEL_CONFIG_THRESHOLD_MAX
+    ) {
+      ctx.addIssue({ code: "custom", message: messages.thresholdRange });
+      return z.NEVER;
+    }
+
+    return parsed;
+  });
+}
+
 function nullableDispenseLimit(messages: CarPricingValidationMessages) {
   return z.unknown().transform(function parseDispenseLimit(
     value,
@@ -104,9 +135,9 @@ export function carPricingObjectSchema(messages: CarPricingValidationMessages) {
 
   return z.object({
     petrolPricePerLiter: field,
-    feeThresholdX: field,
-    feeThresholdY: field,
-    feeThresholdZ: field,
+    feeThresholdX: nullableThreshold(messages),
+    feeThresholdY: nullableThreshold(messages),
+    feeThresholdZ: nullableThreshold(messages),
     feeUpToX: field,
     feeXToY: field,
     feeYToZ: field,
@@ -202,6 +233,7 @@ const defaultPricingMessages: CarPricingValidationMessages = {
   pricingIncomplete:
     "Petrol price, dispense limit, and all fee range fields must be set together",
   feeThresholdOrder: "Fee thresholds must satisfy 0 < x < y < z",
+  thresholdRange: "Threshold must be a whole number from 1 to 99",
   dispenseLimitRequired: "Max liters per dispense is required",
   dispenseLimitRange: "Max liters per dispense must be a whole number from 0 to 99",
 };

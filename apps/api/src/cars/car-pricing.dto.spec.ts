@@ -2,9 +2,9 @@ import { updateCarPricingDtoSchema } from '@fuel-carrier/shared-validation/car/p
 
 const validPricing = {
   petrolPricePerLiter: 15_000,
-  feeThresholdX: 100,
-  feeThresholdY: 500,
-  feeThresholdZ: 1000,
+  feeThresholdX: 10,
+  feeThresholdY: 40,
+  feeThresholdZ: 80,
   feeUpToX: 50_000,
   feeXToY: 100_000,
   feeYToZ: 200_000,
@@ -21,14 +21,46 @@ describe('car pricing DTO schema', () => {
     expect(
       updateCarPricingDtoSchema.safeParse({ petrolPricePerLiter: 1 }).success,
     ).toBe(false);
-    expect(
-      updateCarPricingDtoSchema.safeParse({
-        ...validPricing,
-        feeThresholdX: 900,
-        feeThresholdY: 100,
-        feeThresholdZ: 50,
-      }).success,
-    ).toBe(false);
+
+    const unordered = updateCarPricingDtoSchema.safeParse({
+      ...validPricing,
+      feeThresholdX: 40,
+      feeThresholdY: 20,
+      feeThresholdZ: 60,
+    });
+    expect(unordered.success).toBe(false);
+    if (!unordered.success) {
+      expect(unordered.error.issues).toEqual([
+        expect.objectContaining({
+          path: ['feeThresholdX'],
+          message: 'Fee thresholds must satisfy 0 < x < y < z',
+        }),
+        expect.objectContaining({
+          path: ['feeThresholdY'],
+          message: 'Fee thresholds must satisfy 0 < x < y < z',
+        }),
+        expect.objectContaining({
+          path: ['feeThresholdZ'],
+          message: 'Fee thresholds must satisfy 0 < x < y < z',
+        }),
+      ]);
+    }
+  });
+
+  it('rejects a liter threshold above 99', () => {
+    const aboveMax = updateCarPricingDtoSchema.safeParse({
+      ...validPricing,
+      feeThresholdZ: 100,
+    });
+    expect(aboveMax.success).toBe(false);
+    if (!aboveMax.success) {
+      expect(aboveMax.error.issues).toEqual([
+        expect.objectContaining({
+          path: ['feeThresholdZ'],
+          message: 'Threshold must be a whole number from 1 to 99',
+        }),
+      ]);
+    }
   });
 
   it('accepts clearing every field together', () => {

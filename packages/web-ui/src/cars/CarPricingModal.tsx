@@ -49,6 +49,7 @@ export function CarPricingModal({
         numberNegative: LL.validation.companyPricingNumberNegative(),
         pricingIncomplete: LL.validation.companyPricingIncomplete(),
         feeThresholdOrder: LL.validation.companyPricingFeeThresholdOrder(),
+        thresholdRange: LL.common.companyPricing.thresholdRange(),
         dispenseLimitRequired:
           LL.validation.companyPricingDispenseLimitRequired(),
         dispenseLimitRange: LL.validation.companyPricingDispenseLimitRange(),

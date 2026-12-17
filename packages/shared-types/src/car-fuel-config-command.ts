@@ -23,9 +23,17 @@ export const CarFuelConfigFieldErrors = {
 export type CarFuelConfigFieldError =
   (typeof CarFuelConfigFieldErrors)[keyof typeof CarFuelConfigFieldErrors];
 
-/** Wage and liter thresholds are integers in this range (SDD §7 / §19). */
+/** Smallest whole number for a wage or a liter threshold (SDD §7 / §19). */
 export const CAR_FUEL_CONFIG_INT_MIN = 1;
-export const CAR_FUEL_CONFIG_INT_MAX = 9_000;
+
+/**
+ * `wage` entries are whole numbers up to the maximum of an unsigned
+ * two-byte integer (`uint16`).
+ */
+export const CAR_FUEL_CONFIG_WAGE_MAX = 65_535;
+
+/** Liter thresholds are whole numbers up to this value. */
+export const CAR_FUEL_CONFIG_THRESHOLD_MAX = 99;
 
 /** `pricePerLiter` must be greater than 0 and at most this value. */
 export const CAR_FUEL_CONFIG_PRICE_MAX = 1_000_000;
@@ -43,7 +51,7 @@ export const CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX = 99;
  * the four-element contract stays valid.
  */
 export const CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS =
-  CAR_FUEL_CONFIG_INT_MAX;
+  CAR_FUEL_CONFIG_THRESHOLD_MAX;
 
 export type CarFuelConfig = {
   pricePerLiter: number;

@@ -190,8 +190,8 @@ const en: BaseTranslation = {
       firmwareIdentityRequired:
         'Firmware company/device IDs are not set — add them on the vehicle, or wait for telemetry.',
       priceRange: 'Price must be greater than 0 and at most 1,000,000.',
-      wageRange: 'Fee must be a whole number from 1 to 10,000.',
-      thresholdRange: 'Threshold must be a whole number from 1 to 10,000.',
+      wageRange: 'Fee must be a whole number from 1 to 65,535.',
+      thresholdRange: 'Threshold must be a whole number from 1 to 99.',
       dispenseLimitRange:
         'Max liters per dispense must be a whole number from 0 to 99.',
     },

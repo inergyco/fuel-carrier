@@ -5,9 +5,10 @@ import {
   CAR_FUEL_CONFIG_DISPENSE_LIMIT_MAX,
   CAR_FUEL_CONFIG_DISPENSE_LIMIT_MIN,
   CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
-  CAR_FUEL_CONFIG_INT_MAX,
   CAR_FUEL_CONFIG_INT_MIN,
   CAR_FUEL_CONFIG_PRICE_MAX,
+  CAR_FUEL_CONFIG_THRESHOLD_MAX,
+  CAR_FUEL_CONFIG_WAGE_MAX,
   CarFuelConfigActions,
   CarFuelConfigFieldErrors,
   type CarFuelConfig,
@@ -30,26 +31,40 @@ const RESERVED_FUEL_CONFIG_COMMAND_IDS = new Set([
   CAR_FUELING_COMMAND_ID,
 ]);
 
-const wholeNumberInRange = z
+const wageNumber = z
   .number()
   .int()
   .min(CAR_FUEL_CONFIG_INT_MIN)
-  .max(CAR_FUEL_CONFIG_INT_MAX);
+  .max(CAR_FUEL_CONFIG_WAGE_MAX);
+
+const thresholdNumber = z
+  .number()
+  .int()
+  .min(CAR_FUEL_CONFIG_INT_MIN)
+  .max(CAR_FUEL_CONFIG_THRESHOLD_MAX);
+
+const volumeThresholdLitersSchema = z
+  .tuple([
+    thresholdNumber,
+    thresholdNumber,
+    thresholdNumber,
+    thresholdNumber,
+  ])
+  .superRefine((thresholds, ctx) => {
+    if (volumeThresholdsIncrease(thresholds)) {
+      return;
+    }
+
+    ctx.addIssue({
+      code: 'custom',
+      message: 'volume thresholds must increase',
+    });
+  });
 
 const fuelConfigSchema = z.object({
   pricePerLiter: z.number().positive().max(CAR_FUEL_CONFIG_PRICE_MAX),
-  wage: z.tuple([
-    wholeNumberInRange,
-    wholeNumberInRange,
-    wholeNumberInRange,
-    wholeNumberInRange,
-  ]),
-  volumeThresholdLiters: z.tuple([
-    wholeNumberInRange,
-    wholeNumberInRange,
-    wholeNumberInRange,
-    wholeNumberInRange,
-  ]),
+  wage: z.tuple([wageNumber, wageNumber, wageNumber, wageNumber]),
+  volumeThresholdLiters: volumeThresholdLitersSchema,
   dispenseLimitLiters: z
     .number()
     .int()
@@ -203,18 +218,20 @@ export function toCarFuelConfig(pricing: CarPricing): CarFuelConfigFromPricing {
     keys: WAGE_FIELDS,
     message: CarFuelConfigFieldErrors.WAGE_RANGE,
     fields,
+    max: CAR_FUEL_CONFIG_WAGE_MAX,
   });
   const thresholds = readWholeNumbers({
     pricing,
     keys: THRESHOLD_FIELDS,
     message: CarFuelConfigFieldErrors.THRESHOLD_RANGE,
     fields,
+    max: CAR_FUEL_CONFIG_THRESHOLD_MAX,
   });
   const dispenseLimitLiters = readDispenseLimit(pricing, fields);
 
   if (
     thresholds.length === THRESHOLD_FIELDS.length &&
-    !thresholdsIncrease(thresholds)
+    !volumeThresholdsIncrease(thresholds)
   ) {
     for (const field of THRESHOLD_FIELDS) {
       fields.push({
@@ -271,6 +288,7 @@ function readWholeNumbers(options: {
   keys: readonly (keyof CarPricing)[];
   message: string;
   fields: ApiFieldError[];
+  max: number;
 }): number[] {
   const values: number[] = [];
 
@@ -279,7 +297,7 @@ function readWholeNumbers(options: {
     if (
       whole == null ||
       whole < CAR_FUEL_CONFIG_INT_MIN ||
-      whole > CAR_FUEL_CONFIG_INT_MAX
+      whole > options.max
     ) {
       options.fields.push({ field: key, message: options.message });
       continue;
@@ -310,9 +328,22 @@ function readDispenseLimit(
   return whole;
 }
 
-function thresholdsIncrease(thresholds: number[]): boolean {
-  const [x, y, z] = thresholds;
-  return x < y && y < z;
+/**
+ * Configured breakpoints must rise (`x < y < z`).
+ * The ignored fourth slot may equal `z`, and no earlier slot may pass a later one.
+ */
+function volumeThresholdsIncrease(thresholds: readonly number[]): boolean {
+  for (let index = 1; index < thresholds.length; index += 1) {
+    const previous = thresholds[index - 1] as number;
+    const value = thresholds[index] as number;
+    const paddingSlot =
+      thresholds.length === 4 && index === thresholds.length - 1;
+    if (paddingSlot ? previous > value : previous >= value) {
+      return false;
+    }
+  }
+
+  return thresholds.length > 0;
 }
 
 /** Accept values that are already whole numbers, including float noise. */

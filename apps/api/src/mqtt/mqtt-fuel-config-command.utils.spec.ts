@@ -1,6 +1,7 @@
 import {
   CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
-  CAR_FUEL_CONFIG_INT_MAX,
+  CAR_FUEL_CONFIG_THRESHOLD_MAX,
+  CAR_FUEL_CONFIG_WAGE_MAX,
   CAR_FUELING_COMMAND_ID,
 } from '@fuel-carrier/shared-types';
 import type { CarPricing } from '@fuel-carrier/shared-types';
@@ -15,7 +16,7 @@ const pricing: CarPricing = {
   petrolPricePerLiter: 5000,
   feeThresholdX: 10,
   feeThresholdY: 50,
-  feeThresholdZ: 100,
+  feeThresholdZ: 80,
   feeUpToX: 250,
   feeXToY: 350,
   feeYToZ: 350,
@@ -33,7 +34,7 @@ describe('mqtt-fuel-config-command.utils', () => {
         volumeThresholdLiters: [
           10,
           50,
-          100,
+          80,
           CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
         ],
         dispenseLimitLiters: 30,
@@ -95,13 +96,58 @@ describe('mqtt-fuel-config-command.utils', () => {
     const outOfRange = toCarFuelConfig({
       ...pricing,
       feeUpToX: 10.5,
-      feeThresholdZ: CAR_FUEL_CONFIG_INT_MAX + 1,
+      feeThresholdZ: CAR_FUEL_CONFIG_THRESHOLD_MAX + 1,
     });
     expect(outOfRange).toEqual({
       fields: [
         { field: 'feeUpToX', message: 'wage-range' },
         { field: 'feeThresholdZ', message: 'threshold-range' },
       ],
+    });
+
+    expect(
+      toCarFuelConfig({
+        ...pricing,
+        feeUpToX: 50_000,
+        feeThresholdX: 40,
+        feeThresholdY: 20,
+        feeThresholdZ: 80,
+      }),
+    ).toEqual({
+      fields: [
+        { field: 'feeThresholdX', message: 'threshold-order' },
+        { field: 'feeThresholdY', message: 'threshold-order' },
+        { field: 'feeThresholdZ', message: 'threshold-order' },
+      ],
+    });
+
+    expect(
+      toCarFuelConfig({
+        ...pricing,
+        feeUpToX: 0,
+      }),
+    ).toEqual({
+      fields: [{ field: 'feeUpToX', message: 'wage-range' }],
+    });
+
+    const maxWage = CAR_FUEL_CONFIG_WAGE_MAX;
+    const largeWage = toCarFuelConfig({
+      ...pricing,
+      feeUpToX: maxWage,
+      feeXToY: maxWage,
+      feeYToZ: maxWage,
+      feeAboveZ: maxWage,
+    });
+    expect(largeWage).toMatchObject({
+      fuelConfig: { wage: [maxWage, maxWage, maxWage, maxWage] },
+    });
+    expect(
+      toCarFuelConfig({
+        ...pricing,
+        feeAboveZ: maxWage + 1,
+      }),
+    ).toEqual({
+      fields: [{ field: 'feeAboveZ', message: 'wage-range' }],
     });
 
     expect(
@@ -144,7 +190,7 @@ describe('mqtt-fuel-config-command.utils', () => {
           volumeThresholdLiters: [
             10,
             50,
-            100,
+            80,
             CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
           ],
           dispenseLimitLiters: 30,
@@ -166,7 +212,7 @@ describe('mqtt-fuel-config-command.utils', () => {
         volumeThresholdLiters: [
           10,
           50,
-          100,
+          80,
           CAR_FUEL_CONFIG_IGNORED_VOLUME_THRESHOLD_LITERS,
         ],
         dispenseLimitLiters: 30,

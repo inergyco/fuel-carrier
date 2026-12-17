@@ -650,11 +650,11 @@ type RootTranslation = {
 			 */
 			priceRange: string
 			/**
-			 * F​e​e​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​1​0​,​0​0​0​.
+			 * F​e​e​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​6​5​,​5​3​5​.
 			 */
 			wageRange: string
 			/**
-			 * T​h​r​e​s​h​o​l​d​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​1​0​,​0​0​0​.
+			 * T​h​r​e​s​h​o​l​d​ ​m​u​s​t​ ​b​e​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​9​9​.
 			 */
 			thresholdRange: string
 			/**
@@ -5182,11 +5182,11 @@ export type TranslationFunctions = {
 			 */
 			priceRange: () => LocalizedString
 			/**
-			 * Fee must be a whole number from 1 to 10,000.
+			 * Fee must be a whole number from 1 to 65,535.
 			 */
 			wageRange: () => LocalizedString
 			/**
-			 * Threshold must be a whole number from 1 to 10,000.
+			 * Threshold must be a whole number from 1 to 99.
 			 */
 			thresholdRange: () => LocalizedString
 			/**
