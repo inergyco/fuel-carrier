@@ -1,3 +1,23 @@
+/** Longest span one telemetry history request may cover. */
+export const CAR_TELEMETRY_HISTORY_MAX_RANGE_MS = 48 * 60 * 60 * 1000;
+
+/** Same limit in hours, for validation copy. */
+export const CAR_TELEMETRY_HISTORY_MAX_RANGE_HOURS =
+  CAR_TELEMETRY_HISTORY_MAX_RANGE_MS / (60 * 60 * 1000);
+
+/**
+ * Evenly spaced samples returned for a map trail.
+ * The records list stays on the normal page size.
+ */
+export const CAR_TELEMETRY_HISTORY_MAX_TRAIL_POINTS = 500;
+
+export const isCarTelemetryHistoryRangeAllowed = (
+  start: Date,
+  end: Date,
+): boolean =>
+  end.getTime() >= start.getTime() &&
+  end.getTime() - start.getTime() <= CAR_TELEMETRY_HISTORY_MAX_RANGE_MS;
+
 /** Resistance probes reported by the industrial telemetry packet. */
 export type TankResistanceReadings = {
   tankToGround: number;
