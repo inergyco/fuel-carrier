@@ -9,19 +9,22 @@ import type { JwtPayload } from './auth.types';
 
 describe('AuthService.resolveSessionFromJwtPayload', () => {
   let service: AuthService;
-  let findFirst: jest.Mock;
+  let findCompanyUser: jest.Mock;
+  let findAdmin: jest.Mock;
   let isRevoked: jest.Mock;
   let readVersion: jest.Mock;
 
   beforeEach(() => {
-    findFirst = jest.fn();
+    findCompanyUser = jest.fn();
+    findAdmin = jest.fn();
     isRevoked = jest.fn().mockResolvedValue(false);
     readVersion = jest.fn().mockResolvedValue(4);
 
     service = new AuthService(
       {
         query: {
-          companyUsers: { findFirst },
+          companyUsers: { findFirst: findCompanyUser },
+          admins: { findFirst: findAdmin },
         },
       } as never,
       {
@@ -66,7 +69,8 @@ describe('AuthService.resolveSessionFromJwtPayload', () => {
     await expect(
       service.resolveSessionFromJwtPayload(companyPayload()),
     ).resolves.toBeNull();
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findCompanyUser).not.toHaveBeenCalled();
+    expect(findAdmin).not.toHaveBeenCalled();
     expect(readVersion).not.toHaveBeenCalled();
   });
 
@@ -74,7 +78,8 @@ describe('AuthService.resolveSessionFromJwtPayload', () => {
     await expect(
       service.resolveSessionFromJwtPayload(companyPayload({ sv: 1 })),
     ).resolves.toBeNull();
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findCompanyUser).not.toHaveBeenCalled();
+    expect(findAdmin).not.toHaveBeenCalled();
   });
 
   it('returns null when the token has no session version', async () => {
@@ -84,11 +89,12 @@ describe('AuthService.resolveSessionFromJwtPayload', () => {
         sv: undefined as unknown as number,
       }),
     ).resolves.toBeNull();
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findCompanyUser).not.toHaveBeenCalled();
+    expect(findAdmin).not.toHaveBeenCalled();
   });
 
   it('reloads company-user level and mustChangePassword from the DB', async () => {
-    findFirst.mockResolvedValue({
+    findCompanyUser.mockResolvedValue({
       userId: 'user-1',
       companyId: 'company-live',
       level: 'viewer',
@@ -116,19 +122,25 @@ describe('AuthService.resolveSessionFromJwtPayload', () => {
   });
 
   it('returns null when the company user row is missing', async () => {
-    findFirst.mockResolvedValue(undefined);
+    findCompanyUser.mockResolvedValue(undefined);
 
     await expect(
       service.resolveSessionFromJwtPayload(companyPayload()),
     ).resolves.toBeNull();
   });
 
-  it('keeps internal admin sessions on JWT claims', async () => {
+  it('reloads the internal admin profile from the live row', async () => {
+    findAdmin.mockResolvedValue({
+      userId: 'admin-1',
+      username: 'live_admin',
+      user: { firstName: 'Live', lastName: 'Operator' },
+    });
+
     const session = await service.resolveSessionFromJwtPayload({
       sub: 'admin-1',
       role: UserRole.INTERNAL_ADMIN,
-      username: 'khosravi',
-      firstName: 'Internal',
+      username: 'stale_admin',
+      firstName: 'Stale',
       lastName: 'Admin',
       jti: 'jti-admin',
       sv: 4,
@@ -137,11 +149,27 @@ describe('AuthService.resolveSessionFromJwtPayload', () => {
     expect(session).toEqual({
       userId: 'admin-1',
       role: UserRole.INTERNAL_ADMIN,
-      username: 'khosravi',
-      firstName: 'Internal',
-      lastName: 'Admin',
+      username: 'live_admin',
+      firstName: 'Live',
+      lastName: 'Operator',
     });
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findCompanyUser).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the internal admin row is gone', async () => {
+    findAdmin.mockResolvedValue(undefined);
+
+    await expect(
+      service.resolveSessionFromJwtPayload({
+        sub: 'admin-1',
+        role: UserRole.INTERNAL_ADMIN,
+        username: 'removed_admin',
+        firstName: 'Removed',
+        lastName: 'Admin',
+        jti: 'jti-admin',
+        sv: 4,
+      }),
+    ).resolves.toBeNull();
   });
 });
 

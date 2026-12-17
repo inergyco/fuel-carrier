@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { eq } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
@@ -21,23 +22,18 @@ async function seedSuperAdmin(): Promise<void> {
 
   try {
     const [existingAdmin] = await db
-      .select({ id: admins.id })
+      .select({
+        id: admins.id,
+        passwordHash: admins.passwordHash,
+      })
       .from(admins)
       .where(eq(admins.username, env.SUPER_ADMIN_USERNAME))
       .limit(1);
 
-    const passwordHash = await hashPassword(env.SUPER_ADMIN_PASSWORD);
-
     if (existingAdmin) {
-      await db
-        .update(admins)
-        .set({ passwordHash })
-        .where(eq(admins.username, env.SUPER_ADMIN_USERNAME));
-
-      console.log(
-        `Super admin "${env.SUPER_ADMIN_USERNAME}" password synced from environment.`,
-      );
+      await syncExistingAdminPassword(db, existingAdmin, env);
     } else {
+      const passwordHash = await hashPassword(env.SUPER_ADMIN_PASSWORD);
       await db.transaction(async (tx) => {
         const [user] = await tx
           .insert(users)
@@ -63,6 +59,32 @@ async function seedSuperAdmin(): Promise<void> {
   } finally {
     await pool.end();
   }
+}
+
+async function syncExistingAdminPassword(
+  db: ReturnType<typeof drizzle<typeof schema>>,
+  admin: { id: string; passwordHash: string },
+  env: SeedSuperAdminDto,
+): Promise<void> {
+  const samePassword = await bcrypt.compare(
+    env.SUPER_ADMIN_PASSWORD,
+    admin.passwordHash,
+  );
+
+  if (samePassword) {
+    console.log(
+      `Super admin "${env.SUPER_ADMIN_USERNAME}" password already matches.`,
+    );
+    return;
+  }
+
+  const passwordHash = await hashPassword(env.SUPER_ADMIN_PASSWORD);
+
+  await db.update(admins).set({ passwordHash }).where(eq(admins.id, admin.id));
+
+  console.log(
+    `Super admin "${env.SUPER_ADMIN_USERNAME}" password synced from environment. Existing sessions were ended.`,
+  );
 }
 
 async function clearInternalLoginAttempts(username: string): Promise<void> {

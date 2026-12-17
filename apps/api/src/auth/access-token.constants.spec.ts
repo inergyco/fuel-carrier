@@ -1,4 +1,5 @@
 import {
+  readEndedSessionUserId,
   remainingTokenTtlSeconds,
   revokedAccessTokenKey,
 } from './access-token.constants';
@@ -14,5 +15,12 @@ describe('access-token helpers', () => {
 
   it('never returns a TTL below 1 second', () => {
     expect(remainingTokenTtlSeconds(0, 120)).toBe(1);
+  });
+
+  it('reads the user id from an ended-session notice', () => {
+    expect(readEndedSessionUserId(JSON.stringify({ userId: 'user-1' }))).toBe(
+      'user-1',
+    );
+    expect(readEndedSessionUserId('not-json')).toBeNull();
   });
 });

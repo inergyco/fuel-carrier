@@ -14,7 +14,10 @@ import {
 } from '@fuel-carrier/shared-types/car-telemetry';
 import { UserRole } from '@fuel-carrier/shared-types/user-role';
 import { Server, Socket } from 'socket.io';
-import { AUTH_SESSION_ENDED_CHANNEL } from '../auth/access-token.constants';
+import {
+  AUTH_SESSION_ENDED_CHANNEL,
+  readEndedSessionUserId,
+} from '../auth/access-token.constants';
 import { AuthService } from '../auth/auth.service';
 import type { JwtPayload } from '../auth/auth.types';
 import { getCookieValue } from '../common/cookie-header.utils';
@@ -202,17 +205,6 @@ export class CarTelemetryGateway
     } catch {
       return null;
     }
-  }
-}
-
-function readEndedSessionUserId(message: string): string | null {
-  try {
-    const body = JSON.parse(message) as { userId?: unknown };
-    return typeof body.userId === 'string' && body.userId.length > 0
-      ? body.userId
-      : null;
-  } catch {
-    return null;
   }
 }
 

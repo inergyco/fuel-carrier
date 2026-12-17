@@ -12,6 +12,17 @@ export function revokedAccessTokenKey(jti: string): string {
 /** Redis pub/sub so every API process drops live sockets for that user. */
 export const AUTH_SESSION_ENDED_CHANNEL = 'auth-session-ended';
 
+export function readEndedSessionUserId(message: string): string | null {
+  try {
+    const body = JSON.parse(message) as { userId?: unknown };
+    return typeof body.userId === 'string' && body.userId.length > 0
+      ? body.userId
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function remainingTokenTtlSeconds(
   exp: number | undefined,
   fallbackSeconds: number,

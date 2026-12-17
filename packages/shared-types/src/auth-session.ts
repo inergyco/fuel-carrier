@@ -3,7 +3,8 @@ import type { UserRole } from "./user-role";
 
 /**
  * Authenticated session after Passport JWT validation.
- * For company users, authz fields are reloaded from the DB on each request.
+ * Company-user authz fields and the internal-admin profile are reloaded
+ * from the database on each request.
  */
 export type AuthSession = {
   userId: string;

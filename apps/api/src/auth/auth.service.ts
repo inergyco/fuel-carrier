@@ -39,12 +39,8 @@ export class AuthService {
       return null;
     }
 
-    const admin = await this.db.query.admins.findFirst({
-      where: eq(admins.username, username),
-      with: { user: true },
-    });
-
-    if (!admin?.user) {
+    const admin = await this._findLiveAdmin(eq(admins.username, username));
+    if (!admin) {
       return null;
     }
 
@@ -85,6 +81,15 @@ export class AuthService {
     return this._presentCompanyUserSession(mapCompanyUserSession(companyUser));
   }
 
+  async getAdminSession(userId: string): Promise<AuthSession | null> {
+    const admin = await this._findLiveAdmin(eq(admins.userId, userId));
+    if (!admin) {
+      return null;
+    }
+
+    return mapAdminSession(admin);
+  }
+
   async getCompanyUserSession(userId: string): Promise<AuthSession | null> {
     const companyUser = await this._findLiveCompanyUser(
       eq(companyUsers.userId, userId),
@@ -101,6 +106,8 @@ export class AuthService {
    * Company-user authz claims (`companyUserLevel`, `mustChangePassword`,
    * `companyId`, profile) are always reloaded from the DB so demotion /
    * forced password change take effect before JWT expiry (SEC-01).
+   * Internal admins are reloaded from the `admins` row. A removed admin
+   * loses access immediately, even while the `users` row and `sv` still match.
    * `sv` must match `users.auth_session_version`. A password change bumps
    * that number and ends every token for the account. Logout revokes only
    * the current token's `jti`.
@@ -122,13 +129,7 @@ export class AuthService {
     }
 
     if (payload.role === UserRole.INTERNAL_ADMIN) {
-      return {
-        userId: payload.sub,
-        role: payload.role,
-        username: payload.username,
-        firstName: payload.firstName,
-        lastName: payload.lastName,
-      };
+      return this.getAdminSession(payload.sub);
     }
 
     return null;
@@ -192,6 +193,22 @@ export class AuthService {
       ...session,
       companyLogoUrl: await this.imageUrls.signStored(session.companyLogoUrl),
     };
+  }
+
+  /** Live internal admin with profile; null when the admin row is gone. */
+  private async _findLiveAdmin(
+    identity: ReturnType<typeof eq>,
+  ): Promise<LiveAdmin | null> {
+    const admin = await this.db.query.admins.findFirst({
+      where: identity,
+      with: { user: true },
+    });
+
+    if (!admin?.user) {
+      return null;
+    }
+
+    return admin;
   }
 
   /** Live company user with profile + company; null if missing or soft-deleted. */
@@ -281,6 +298,14 @@ export class AuthService {
   }
 }
 
+const mapAdminSession = (admin: LiveAdmin): AuthSession => ({
+  userId: admin.userId,
+  role: UserRole.INTERNAL_ADMIN,
+  username: admin.username,
+  firstName: admin.user.firstName,
+  lastName: admin.user.lastName,
+});
+
 function mapCompanyUserSession(companyUser: LiveCompanyUser): AuthSession {
   return {
     userId: companyUser.userId,
@@ -294,6 +319,10 @@ function mapCompanyUserSession(companyUser: LiveCompanyUser): AuthSession {
     companyLogoUrl: companyUser.company?.logoUrl ?? null,
   };
 }
+
+type LiveAdmin = typeof admins.$inferSelect & {
+  user: { firstName: string; lastName: string };
+};
 
 type LiveCompanyUser = typeof companyUsers.$inferSelect & {
   user: { firstName: string; lastName: string };
