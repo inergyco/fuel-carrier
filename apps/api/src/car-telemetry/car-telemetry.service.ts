@@ -22,6 +22,7 @@ import { listCarFuelMovements } from './car-fuel-movement.utils';
 import {
   CarTelemetryUtils,
   type FleetCar,
+  type LoadCarTelemetryHistoryOptions,
   type RecordCarTelemetryInput,
 } from './car-telemetry.utils';
 import {
@@ -45,13 +46,15 @@ type IngestDeviceTelemetryInput = {
   transactionId?: number;
 };
 
-type ListCarTelemetryHistoryInput = {
+export type ListCarTelemetryHistoryInput = Omit<
+  LoadCarTelemetryHistoryOptions,
+  'companyId'
+>;
+
+type ListCarFuelMovementsInput = {
   carId: string;
   start?: Date;
   end?: Date;
-};
-
-type ListCarFuelMovementsInput = ListCarTelemetryHistoryInput & {
   page: number;
   limit: number;
 };
@@ -200,13 +203,11 @@ export class CarTelemetryService {
   async listHistory(
     context: TenantContext,
     input: ListCarTelemetryHistoryInput,
-  ): Promise<CarTelemetry[]> {
+  ): Promise<PaginatedResult<CarTelemetry>> {
     return this.tenantDb.run(context, (tx) =>
       CarTelemetryUtils.loadHistory(tx, {
         companyId: context.companyId,
-        carId: input.carId,
-        start: input.start,
-        end: input.end,
+        ...input,
       }),
     );
   }

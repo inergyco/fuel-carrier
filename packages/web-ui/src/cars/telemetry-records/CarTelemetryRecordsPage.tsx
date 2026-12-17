@@ -1,6 +1,8 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import type { CarTelemetry } from '@fuel-carrier/shared-types'
+import { useMemo } from 'react'
+import { lastCarTelemetryHistoryRange } from '@fuel-carrier/shared-types/car-telemetry'
 import { api } from '../../api'
+import { carTelemetryHistoryRangeError } from '../../map/car-telemetry-history-range-error'
 import { useCarTelemetryHistory } from '../../map/useCarTelemetryHistory'
 import {
   LocalizedDateTimeRangePicker,
@@ -32,15 +34,38 @@ export function CarTelemetryRecordsPage({
     handleRangeChange,
     handlePageChange,
     handleLimitChange,
-  } = useCarTelemetryRecordsSearch()
-  const historyQuery = useCarTelemetryHistory(api, { carId, start, end })
-  const records = historyQuery.data
-  const pageResult = records
-    ? paginateTelemetryRecords({ records, page, limit })
-    : null
+  } = useCarTelemetryRecordsSearch({ limitToTelemetryWindow: true })
+  const requestedRange = useMemo(
+    function resolveRequestedRange() {
+      if (start && end) {
+        return { start, end }
+      }
+
+      return lastCarTelemetryHistoryRange()
+    },
+    [start, end],
+  )
+  const historyQuery = useCarTelemetryHistory(api, {
+    carId,
+    start: requestedRange.start,
+    end: requestedRange.end,
+    view: 'records',
+    page,
+    limit,
+  })
+  const pageResult = historyQuery.data
+  const rangeError = carTelemetryHistoryRangeError({
+    start: draftRange.start,
+    end: draftRange.end,
+    tooLong: LL.common.dateRange.tooLong,
+  })
 
   function renderBody() {
-    if (historyQuery.isLoading && !records) {
+    if (rangeError) {
+      return null
+    }
+
+    if (historyQuery.isLoading && !pageResult) {
       return (
         <ResourceListSkeleton
           variant={isMdUp ? 'table' : 'cards'}
@@ -64,7 +89,7 @@ export function CarTelemetryRecordsPage({
       )
     }
 
-    if ((records?.length ?? 0) === 0 || !pageResult) {
+    if (!pageResult || pageResult.items.length === 0) {
       return (
         <p className="text-sm text-base-content/50">
           {start && end ? labels.empty() : labels.emptyAll()}
@@ -101,33 +126,10 @@ export function CarTelemetryRecordsPage({
           onChange={handleRangeChange}
           placeholder={LL.common.dateRange.placeholder()}
           maxDate={new Date()}
+          error={rangeError}
         />
       </div>
       {renderBody()}
     </section>
   )
-}
-
-function paginateTelemetryRecords({
-  records,
-  page,
-  limit,
-}: {
-  records: CarTelemetry[]
-  page: number
-  limit: number
-}) {
-  const newestFirst = [...records].reverse()
-  const totalItems = newestFirst.length
-  const totalPages = Math.max(1, Math.ceil(totalItems / limit))
-  const safePage = Math.min(Math.max(page, 1), totalPages)
-  const from = (safePage - 1) * limit
-
-  return {
-    items: newestFirst.slice(from, from + limit),
-    page: safePage,
-    totalPages: totalItems === 0 ? 0 : totalPages,
-    totalItems,
-    limit,
-  }
 }

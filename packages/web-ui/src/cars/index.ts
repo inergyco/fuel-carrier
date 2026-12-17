@@ -116,6 +116,7 @@ export {
 export { CarFuelMovementRecordsPage } from './fuel-movements/CarFuelMovementRecordsPage'
 export { CarTelemetryRecordsPage } from './telemetry-records/CarTelemetryRecordsPage'
 export {
+  parseCarFuelMovementRecordsSearch,
   parseCarTelemetryRecordsSearch,
   type CarTelemetryRecordsSearch,
 } from './telemetry-records/useCarTelemetryRecordsSearch'

@@ -148,7 +148,11 @@ function DateTimePickerChrome({
         ) : null}
         <div className="min-w-0 flex-1">{children}</div>
         {error ? (
-          <p id={errorId} className="text-xs text-error/80" role="alert">
+          <p
+            id={errorId}
+            className="w-full text-xs text-error/80 sm:basis-full"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}

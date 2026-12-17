@@ -28,6 +28,7 @@ import {
   CarTelemetryMarkerDto,
 } from '../swagger/dto/car-telemetry.dto';
 import { AUTH_COOKIE_SCHEME } from '../swagger/swagger.constants';
+import { ApiCarTelemetryHistoryQueries } from './api-car-telemetry-history-queries.decorator';
 import {
   carFuelMovementsQuerySchema,
   type CarFuelMovementsQueryDto,
@@ -37,6 +38,7 @@ import {
   type CarTelemetryHistoryQueryDto,
 } from './car-telemetry-history-query.dto';
 import { CarTelemetryService } from './car-telemetry.service';
+import { toCarTelemetryHistoryQuery } from './to-car-telemetry-history-query';
 
 @ApiTags('car-telemetry')
 @ApiCookieAuth(AUTH_COOKIE_SCHEME)
@@ -84,16 +86,16 @@ export class InternalCarTelemetryController {
   @ApiOperation({
     summary: 'List historical telemetry samples for one car',
   })
-  @ApiEnvelopeOkListResponse(CarTelemetryDto)
+  @ApiCarTelemetryHistoryQueries()
+  @ApiEnvelopeOkPaginatedResponse(CarTelemetryDto)
   @ApiEnvelopeUnauthorizedResponse()
   listHistory(
     @Query(new ZodValidationPipe(carTelemetryHistoryQuerySchema))
     query: CarTelemetryHistoryQueryDto,
-  ): Promise<CarTelemetry[]> {
-    return this.carTelemetryService.listHistory(internalTenantContext(), {
-      carId: query.carId,
-      start: query.start == null ? undefined : new Date(query.start),
-      end: query.end == null ? undefined : new Date(query.end),
-    });
+  ): Promise<PaginatedResult<CarTelemetry>> {
+    return this.carTelemetryService.listHistory(
+      internalTenantContext(),
+      toCarTelemetryHistoryQuery(query),
+    );
   }
 }

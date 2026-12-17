@@ -1,6 +1,7 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { DEFAULT_LIMIT, MAX_LIMIT } from '@fuel-carrier/shared-types'
+import { isCarTelemetryHistoryRangeAllowed } from '@fuel-carrier/shared-types/car-telemetry'
 import type { DateTimeRangeValue } from '../../ui/LocalizedDateTimeRangePicker'
 import {
   parsePaginationSearch,
@@ -13,14 +14,24 @@ export type CarTelemetryRecordsSearch = PaginationSearch & {
   end?: string
 }
 
+type CarDatedRangeSearchOptions = {
+  /** When set, a span longer than the telemetry history window stays off the URL. */
+  limitToTelemetryWindow?: boolean
+}
+
 /**
- * Syncs telemetry record pagination and an optional sample time range with the route URL.
- * A visit with no range shows every stored sample. The range is applied only when both ends are set.
+ * Syncs pagination and an optional time range with the route URL.
+ * Telemetry passes the 48-hour history cap. Fuel movements leave it unset.
  */
-export function useCarTelemetryRecordsSearch() {
+export function useCarTelemetryRecordsSearch(
+  options?: CarDatedRangeSearchOptions,
+) {
+  const limitToTelemetryWindow = options?.limitToTelemetryWindow
   const routeSearch = useSearch({ strict: false })
   const navigate = useNavigate()
-  const parsed = parseCarTelemetryRecordsSearch(routeSearch)
+  const parsed = parseCarDatedRangeSearch(routeSearch, {
+    limitToTelemetryWindow,
+  })
   const page = parsed.page ?? 1
   const limit = parsed.limit ?? DEFAULT_LIMIT
   const start = parsed.start
@@ -55,7 +66,15 @@ export function useCarTelemetryRecordsSearch() {
       return
     }
 
-    if (nextRange.start != null && nextRange.end != null) {
+    if (
+      nextRange.start != null &&
+      nextRange.end != null &&
+      isDatedRangeAllowed(
+        nextRange.start,
+        nextRange.end,
+        limitToTelemetryWindow,
+      )
+    ) {
       patchSearch({
         page: 1,
         limit,
@@ -95,19 +114,55 @@ export function useCarTelemetryRecordsSearch() {
   }
 }
 
+/** Telemetry history routes. Drops a span longer than 48 hours. */
 export function parseCarTelemetryRecordsSearch(
   search: Record<string, unknown>,
+): CarTelemetryRecordsSearch {
+  return parseCarDatedRangeSearch(search, { limitToTelemetryWindow: true })
+}
+
+/** Fuel movement routes. Any ordered range is kept. */
+export function parseCarFuelMovementRecordsSearch(
+  search: Record<string, unknown>,
+): CarTelemetryRecordsSearch {
+  return parseCarDatedRangeSearch(search)
+}
+
+function parseCarDatedRangeSearch(
+  search: Record<string, unknown>,
+  options?: CarDatedRangeSearchOptions,
 ): CarTelemetryRecordsSearch {
   const result: CarTelemetryRecordsSearch = { ...parsePaginationSearch(search) }
   const start = parseIsoSearchParam(search.start)
   const end = parseIsoSearchParam(search.end)
 
-  if (start && end && new Date(start).getTime() <= new Date(end).getTime()) {
-    result.start = start
-    result.end = end
+  if (
+    !start ||
+    !end ||
+    !isDatedRangeAllowed(
+      new Date(start),
+      new Date(end),
+      options?.limitToTelemetryWindow,
+    )
+  ) {
+    return result
   }
 
+  result.start = start
+  result.end = end
   return result
+}
+
+function isDatedRangeAllowed(
+  start: Date,
+  end: Date,
+  limitToTelemetryWindow?: boolean,
+) {
+  if (limitToTelemetryWindow) {
+    return isCarTelemetryHistoryRangeAllowed(start, end)
+  }
+
+  return end.getTime() >= start.getTime()
 }
 
 function parseIsoSearchParam(value: unknown): string | undefined {

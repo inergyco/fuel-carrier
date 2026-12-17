@@ -11,12 +11,25 @@ export const CAR_TELEMETRY_HISTORY_MAX_RANGE_HOURS =
  */
 export const CAR_TELEMETRY_HISTORY_MAX_TRAIL_POINTS = 500;
 
+export const CAR_TELEMETRY_HISTORY_VIEWS = ['records', 'trail'] as const;
+
+export type CarTelemetryHistoryView =
+  (typeof CAR_TELEMETRY_HISTORY_VIEWS)[number];
+
 export const isCarTelemetryHistoryRangeAllowed = (
   start: Date,
   end: Date,
 ): boolean =>
   end.getTime() >= start.getTime() &&
   end.getTime() - start.getTime() <= CAR_TELEMETRY_HISTORY_MAX_RANGE_MS;
+
+/** Window used when the history picker has no range. */
+export const lastCarTelemetryHistoryRange = (now = new Date()) => ({
+  start: new Date(
+    now.getTime() - CAR_TELEMETRY_HISTORY_MAX_RANGE_MS,
+  ).toISOString(),
+  end: now.toISOString(),
+});
 
 /** Resistance probes reported by the industrial telemetry packet. */
 export type TankResistanceReadings = {

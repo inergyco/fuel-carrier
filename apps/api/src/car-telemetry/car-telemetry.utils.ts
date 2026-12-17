@@ -1,13 +1,32 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiErrorCode } from '@fuel-carrier/shared-types/api-error-code';
-import type {
-  CarTelemetry,
-  CarTelemetryMarker,
-  TankResistanceReadings,
+import {
+  CAR_TELEMETRY_HISTORY_MAX_TRAIL_POINTS,
+  type CarTelemetry,
+  type CarTelemetryHistoryView,
+  type CarTelemetryMarker,
+  type TankResistanceReadings,
 } from '@fuel-carrier/shared-types/car-telemetry';
-import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm';
+import type { PaginatedResult } from '@fuel-carrier/shared-types/pagination';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  isNull,
+  lte,
+  or,
+  sql,
+  type SQLWrapper,
+} from 'drizzle-orm';
 import { createApiException } from '../common/exceptions/api.exception';
 import { toIsoTimestamp } from '../common/iso-timestamp.utils';
+import {
+  getPaginationOffset,
+  toPaginatedResult,
+} from '../common/pagination.utils';
 import { cars } from '../database/schema/cars.schema';
 import {
   carTelemetryHistory,
@@ -108,11 +127,15 @@ export class CarTelemetryUtils {
     return telemetry;
   }
 
-  /** Historical samples for one car, scoped to the caller's company when set. */
+  /**
+   * Historical samples for one car, scoped to the caller's company when set.
+   * `records` returns one page. `trail` returns at most a fixed number of
+   * points spread across the window so a map request cannot load every sample.
+   */
   static async loadHistory(
     tx: TenantTransaction,
     options: LoadCarTelemetryHistoryOptions,
-  ): Promise<CarTelemetry[]> {
+  ): Promise<PaginatedResult<CarTelemetry>> {
     const car = await tx.query.cars.findFirst({
       where: eq(cars.id, options.carId),
       columns: {
@@ -137,35 +160,11 @@ export class CarTelemetryUtils {
       );
     }
 
-    const rows = await tx
-      .select({
-        carId: carTelemetryHistory.carId,
-        latitude: carTelemetryHistory.latitude,
-        longitude: carTelemetryHistory.longitude,
-        updatedAt: carTelemetryHistory.time,
-        speed: carTelemetryHistory.speed,
-        remainFuel: carTelemetryHistory.remainFuel,
-        mode: carTelemetryHistory.mode,
-        resistanceTankToGround: carTelemetryHistory.resistanceTankToGround,
-        resistanceTankToNozzle: carTelemetryHistory.resistanceTankToNozzle,
-        resistanceGroundToVehicle:
-          carTelemetryHistory.resistanceGroundToVehicle,
-      })
-      .from(carTelemetryHistory)
-      .where(
-        and(
-          eq(carTelemetryHistory.carId, options.carId),
-          options.start
-            ? gte(carTelemetryHistory.time, options.start)
-            : undefined,
-          options.end ? lte(carTelemetryHistory.time, options.end) : undefined,
-        ),
-      )
-      .orderBy(asc(carTelemetryHistory.time));
+    if (options.view === 'trail') {
+      return CarTelemetryUtils.loadTrail(tx, options);
+    }
 
-    return CarTelemetryUtils.toHistorySelectRows(rows).map((row) =>
-      CarTelemetryUtils.toHistoryPoint(row),
-    );
+    return CarTelemetryUtils.loadRecordPage(tx, options);
   }
 
   /** Live fleet used by dashboard counts. Soft-deleted cars stay out of the map. */
@@ -243,6 +242,69 @@ export class CarTelemetryUtils {
     return removed;
   }
 
+  private static async loadRecordPage(
+    tx: TenantTransaction,
+    options: LoadCarTelemetryHistoryOptions,
+  ): Promise<PaginatedResult<CarTelemetry>> {
+    const where = historyWindow(options);
+    const [countRow] = await tx
+      .select({ value: count() })
+      .from(carTelemetryHistory)
+      .where(where);
+    const rows = await tx
+      .select(historyColumns)
+      .from(carTelemetryHistory)
+      .where(where)
+      .orderBy(desc(carTelemetryHistory.time))
+      .limit(options.limit)
+      .offset(getPaginationOffset(options));
+
+    return toPaginatedResult({
+      items: CarTelemetryUtils.toHistoryPoints(rows),
+      page: options.page,
+      limit: options.limit,
+      totalItems: Number(countRow?.value ?? 0),
+    });
+  }
+
+  private static async loadTrail(
+    tx: TenantTransaction,
+    options: LoadCarTelemetryHistoryOptions,
+  ): Promise<PaginatedResult<CarTelemetry>> {
+    const maxPoints = CAR_TELEMETRY_HISTORY_MAX_TRAIL_POINTS;
+    const samples = tx
+      .$with('telemetry_history_samples')
+      .as(
+        tx
+          .select(trailHistorySelection)
+          .from(carTelemetryHistory)
+          .where(historyWindow(options)),
+      );
+    const rows = await tx
+      .with(samples)
+      .select()
+      .from(samples)
+      .where(
+        or(
+          lte(samples.total, maxPoints),
+          eq(samples.rn, samples.total),
+          eq(
+            sql`mod(${samples.rn} - 1, ${trailStride(samples.total, maxPoints)})`,
+            0,
+          ),
+        ),
+      )
+      .orderBy(asc(samples.updatedAt));
+    const items = CarTelemetryUtils.toHistoryPoints(rows);
+
+    return toPaginatedResult({
+      items,
+      page: 1,
+      limit: Math.max(items.length, 1),
+      totalItems: items.length,
+    });
+  }
+
   private static toTelemetryWrite(options: PersistCarTelemetryOptions) {
     return {
       companyId: options.input.companyId,
@@ -256,6 +318,12 @@ export class CarTelemetryUtils {
       resistanceGroundToVehicle: options.input.resistance?.groundToVehicle,
       createdAt: options.ingestedAt,
     };
+  }
+
+  private static toHistoryPoints(rows: unknown) {
+    return CarTelemetryUtils.toHistorySelectRows(rows).map((row) =>
+      CarTelemetryUtils.toHistoryPoint(row),
+    );
   }
 
   private static toHistorySelectRows(rows: unknown): HistorySelectRow[] {
@@ -329,12 +397,47 @@ export type RecordedCarIdentity = {
   companyName: string;
 };
 
-type LoadCarTelemetryHistoryOptions = {
+export type LoadCarTelemetryHistoryOptions = {
   companyId?: string;
   carId: string;
-  start?: Date;
-  end?: Date;
+  start: Date;
+  end: Date;
+  page: number;
+  limit: number;
+  view: CarTelemetryHistoryView;
 };
+
+const historyColumns = {
+  carId: carTelemetryHistory.carId,
+  latitude: carTelemetryHistory.latitude,
+  longitude: carTelemetryHistory.longitude,
+  updatedAt: carTelemetryHistory.time,
+  speed: carTelemetryHistory.speed,
+  remainFuel: carTelemetryHistory.remainFuel,
+  mode: carTelemetryHistory.mode,
+  resistanceTankToGround: carTelemetryHistory.resistanceTankToGround,
+  resistanceTankToNozzle: carTelemetryHistory.resistanceTankToNozzle,
+  resistanceGroundToVehicle: carTelemetryHistory.resistanceGroundToVehicle,
+};
+
+const trailHistorySelection = {
+  ...historyColumns,
+  rn: sql<number>`row_number() over (order by ${carTelemetryHistory.time})`.as(
+    'rn',
+  ),
+  total: sql<number>`count(*) over ()`.as('total'),
+};
+
+/** Step between kept points. Numeric division keeps that step from truncating. */
+const trailStride = (total: SQLWrapper, maxPoints: number) =>
+  sql`greatest(1, ceil(${total}::numeric / ${maxPoints}::numeric))`;
+
+const historyWindow = (options: LoadCarTelemetryHistoryOptions) =>
+  and(
+    eq(carTelemetryHistory.carId, options.carId),
+    gte(carTelemetryHistory.time, options.start),
+    lte(carTelemetryHistory.time, options.end),
+  );
 
 type HistorySelectRow = {
   carId: string;

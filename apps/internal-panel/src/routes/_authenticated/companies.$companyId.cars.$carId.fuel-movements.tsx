@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { parseCarTelemetryRecordsSearch } from "@fuel-carrier/web-ui/cars";
+import { parseCarFuelMovementRecordsSearch } from "@fuel-carrier/web-ui/cars";
 import { CompanyCarFuelMovementsPage } from "../../components/companies/detail/CompanyCarFuelMovementsPage";
 
 export const Route = createFileRoute(
   "/_authenticated/companies/$companyId/cars/$carId/fuel-movements",
 )({
-  validateSearch: parseCarTelemetryRecordsSearch,
+  validateSearch: parseCarFuelMovementRecordsSearch,
   component: CompanyCarFuelMovementsRoute,
 });
 

@@ -1,15 +1,16 @@
-import { CAR_TELEMETRY_HISTORY_MAX_RANGE_MS } from '@fuel-carrier/shared-types/car-telemetry';
+import {
+  CAR_TELEMETRY_HISTORY_MAX_RANGE_MS,
+  CAR_TELEMETRY_HISTORY_VIEWS,
+} from '@fuel-carrier/shared-types/car-telemetry';
 import { z } from 'zod';
 import { paginationQuerySchema } from '../common/dto/pagination-query.dto';
-
-export const carTelemetryHistoryViews = ['records', 'trail'] as const;
 
 export const carTelemetryHistoryQuerySchema = paginationQuerySchema
   .extend({
     carId: z.uuid(),
     start: z.iso.datetime({ offset: true }),
     end: z.iso.datetime({ offset: true }),
-    view: z.enum(carTelemetryHistoryViews).default('records'),
+    view: z.enum(CAR_TELEMETRY_HISTORY_VIEWS).default('records'),
   })
   .refine(
     function hasAscendingTimeRange(value) {

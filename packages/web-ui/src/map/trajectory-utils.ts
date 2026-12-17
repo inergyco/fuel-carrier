@@ -1,4 +1,5 @@
 import type { Car, CarTelemetry, CarTelemetryMarker } from '@fuel-carrier/shared-types';
+import { isCarTelemetryHistoryRangeAllowed } from '@fuel-carrier/shared-types/car-telemetry';
 import type { PathPoint } from './path-smoothing';
 
 export type TrajectoryTimeRange = {
@@ -26,7 +27,7 @@ export function canRequestTrajectory({
     return false;
   }
 
-  return start.getTime() <= end.getTime();
+  return isCarTelemetryHistoryRangeAllowed(start, end);
 }
 
 export function toHistoryRequest(range: TrajectoryTimeRange): TrajectoryHistoryRequest {

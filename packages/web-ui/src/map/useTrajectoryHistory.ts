@@ -26,8 +26,11 @@ export function useTrajectoryHistory({
   selectedCar,
   selectedLiveMarker,
 }: UseTrajectoryHistoryOptions) {
-  const historyQuery = useCarTelemetryHistory(api, historyRequest);
-  const samples = historyQuery.data ?? EMPTY_HISTORY;
+  const historyQuery = useCarTelemetryHistory(
+    api,
+    historyRequest ? { ...historyRequest, view: 'trail' } : null,
+  );
+  const samples = historyQuery.data?.items ?? EMPTY_HISTORY;
   const pathPoints = useMemo(
     function buildPathPoints() {
       return samples.length === 0 ? EMPTY_PATH : toPathPoints(samples);

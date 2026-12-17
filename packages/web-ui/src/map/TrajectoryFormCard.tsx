@@ -1,4 +1,6 @@
+import { useI18nContext } from '@fuel-carrier/i18n/react'
 import { Button, LocalizedDateTimeRangePicker } from '../ui'
+import { carTelemetryHistoryRangeError } from './car-telemetry-history-range-error'
 import type { TrajectoryMapViewLabels } from './trajectory-map.types'
 
 const overlayCardClassName =
@@ -31,6 +33,13 @@ export function TrajectoryFormCard({
   onBackToLiveMap,
   onClearSelection,
 }: TrajectoryFormCardProps) {
+  const { LL } = useI18nContext()
+  const rangeError = carTelemetryHistoryRangeError({
+    start: startAt,
+    end: endAt,
+    tooLong: LL.common.dateRange.tooLong,
+  })
+
   return (
     <div
       className={`${overlayCardClassName} w-full min-w-0 max-w-full px-3 py-2.5 md:w-fit`}
@@ -61,6 +70,7 @@ export function TrajectoryFormCard({
             onChange={onRangeChange}
             placeholder={labels.dateTimePlaceholder()}
             disabled={isHistoryMode}
+            error={isHistoryMode ? undefined : rangeError}
           />
 
           {isHistoryMode ? (
