@@ -109,6 +109,7 @@ export {
   type ResourceListSearch,
 } from './useResourceListSearch'
 export { useMediaQuery } from './useMediaQuery'
+export { useDeviceSize, type DeviceSize } from './useDeviceSize'
 export { useFieldIds } from './useFieldIds'
 export { BREAKPOINTS, MEDIA_QUERIES } from './breakpoints'
 export { ToastProvider, useToast } from './toast'

@@ -44,17 +44,17 @@ export function LandingStage({
     <section
       id={id}
       data-stage
-      className="relative h-[165svh] scroll-mt-32 sm:scroll-mt-24"
+      className="relative min-h-svh scroll-mt-32 sm:scroll-mt-24 md:h-[165svh]"
       style={{ zIndex: layer }}
     >
-      <div className="sticky top-0 flex h-svh items-end overflow-hidden">
+      <div className="flex min-h-svh items-end overflow-hidden md:sticky md:top-0 md:h-svh md:min-h-0">
         <div className="absolute inset-0">
           <img
             data-sticky-image
             data-scale={String(imageScale)}
             src={image}
             alt=""
-            className="absolute inset-0 size-full object-cover will-change-transform"
+            className="absolute inset-0 size-full object-cover md:will-change-transform"
             style={{ objectPosition: imagePosition }}
             decoding="async"
             loading={priority ? 'eager' : 'lazy'}
