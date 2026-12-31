@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigatorOnline } from '../ui/useNavigatorOnline'
 
 /** Server ingest older than this is treated as offline (not live). */
 export const TELEMETRY_LIVE_MAX_AGE_MS = 90_000
@@ -6,35 +7,52 @@ export const TELEMETRY_LIVE_MAX_AGE_MS = 90_000
 export type TelemetryLiveness = 'live' | 'offline'
 
 /**
- * "Live" means server ingest time is within TELEMETRY_LIVE_MAX_AGE_MS.
- * The clock is an external store: we re-read it when that window ends.
+ * "Live" means the browser is online and server ingest time is within
+ * TELEMETRY_LIVE_MAX_AGE_MS. A tick forces a re-render when that window
+ * ends, when the tab wakes, and when the browser goes offline or online.
  */
 export function useTelemetryLiveness(
   ingestedAt: string | null,
 ): TelemetryLiveness {
-  return useSyncExternalStore(
-    function subscribe(onChange) {
+  const isBrowserOnline = useNavigatorOnline()
+  const [, setTick] = useState(0)
+
+  useEffect(
+    function watchLivenessClock() {
+      function syncNow() {
+        setTick((tick) => tick + 1)
+      }
+
       const expiresAtMs = getExpiresAtMs(ingestedAt)
-      if (expiresAtMs == null) {
-        return function unsubscribe() {}
-      }
+      const timeoutId =
+        expiresAtMs == null
+          ? null
+          : window.setTimeout(syncNow, Math.max(0, expiresAtMs - Date.now()))
 
-      const timeoutId = window.setTimeout(
-        onChange,
-        Math.max(0, expiresAtMs - Date.now()),
-      )
+      document.addEventListener('visibilitychange', syncNow)
+      window.addEventListener('focus', syncNow)
+      window.addEventListener('online', syncNow)
+      window.addEventListener('offline', syncNow)
 
-      return function unsubscribe() {
-        window.clearTimeout(timeoutId)
+      return function stopWatchingLivenessClock() {
+        if (timeoutId != null) {
+          window.clearTimeout(timeoutId)
+        }
+
+        document.removeEventListener('visibilitychange', syncNow)
+        window.removeEventListener('focus', syncNow)
+        window.removeEventListener('online', syncNow)
+        window.removeEventListener('offline', syncNow)
       }
     },
-    function getSnapshot() {
-      return isTelemetryLive(ingestedAt) ? 'live' : 'offline'
-    },
-    function getServerSnapshot() {
-      return 'offline'
-    },
+    [ingestedAt],
   )
+
+  if (!isBrowserOnline) {
+    return 'offline'
+  }
+
+  return isTelemetryLive(ingestedAt) ? 'live' : 'offline'
 }
 
 function getExpiresAtMs(ingestedAt: string | null): number | null {

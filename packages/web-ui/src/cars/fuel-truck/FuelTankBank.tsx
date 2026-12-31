@@ -1,3 +1,4 @@
+import type { TelemetryLiveness } from '../../map/telemetry-liveness'
 import { FuelTank } from './FuelTank'
 import { getVisibleTankSlots } from './layout'
 
@@ -5,9 +6,15 @@ export type FuelTankBankProps = {
   capacity: number
   filled: number[]
   idPrefix: string
+  liveness?: TelemetryLiveness
 }
 
-export function FuelTankBank({ capacity, filled, idPrefix }: FuelTankBankProps) {
+export function FuelTankBank({
+  capacity,
+  filled,
+  idPrefix,
+  liveness = 'live',
+}: FuelTankBankProps) {
   const slots = getVisibleTankSlots(filled)
 
   if (slots.length === 0) {
@@ -28,6 +35,7 @@ export function FuelTankBank({ capacity, filled, idPrefix }: FuelTankBankProps) 
             endRx={slot.endRx}
             capacity={capacity}
             filled={slot.filled}
+            liveness={liveness}
           />
         )
       })}

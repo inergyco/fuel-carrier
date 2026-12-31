@@ -1,4 +1,6 @@
+import type { TelemetryLiveness } from '../map/telemetry-liveness'
 import { ArrowRight } from '../icons/index'
+import { cn } from '../utils'
 import { MetricCell, MetricColumn } from './MetricColumn'
 import { ResistanceValue } from './ResistanceValue'
 
@@ -19,6 +21,7 @@ export type ResistancePanelProps = {
     tankToNozzle: number
     groundToVehicle: number
   }
+  liveness?: TelemetryLiveness
 }
 
 type ResistanceReading = {
@@ -27,10 +30,22 @@ type ResistanceReading = {
   value: number
 }
 
-export function ResistancePanel({ labels, resistance }: ResistancePanelProps) {
+export function ResistancePanel({
+  labels,
+  resistance,
+  liveness = 'live',
+}: ResistancePanelProps) {
+  const isLive = liveness === 'live'
+
   if (resistance == null) {
     return (
-      <div className="flex min-h-16 items-center justify-center rounded-lg border border-base-content/8 bg-panel-wash/30 px-3 py-3 text-center text-sm text-base-content/65">
+      <div
+        data-liveness={liveness}
+        className={cn(
+          'flex min-h-16 items-center justify-center rounded-lg border border-base-content/8 bg-panel-wash/30 px-3 py-3 text-center text-sm text-base-content/65 transition-opacity duration-300',
+          isLive ? 'opacity-100' : 'opacity-55',
+        )}
+      >
         {labels.resistanceUnknown()}
       </div>
     )
@@ -61,6 +76,7 @@ export function ResistancePanel({ labels, resistance }: ResistancePanelProps) {
         return (
           <MetricCell
             key={`${reading.fromLabel}-${reading.toLabel}`}
+            liveness={liveness}
             label={
               <span dir="ltr" className="inline-flex items-center gap-1">
                 <span>{reading.fromLabel}</span>
@@ -76,6 +92,7 @@ export function ResistancePanel({ labels, resistance }: ResistancePanelProps) {
                 value={reading.value}
                 unit={unit}
                 className="text-base"
+                liveness={liveness}
               />
             }
           />

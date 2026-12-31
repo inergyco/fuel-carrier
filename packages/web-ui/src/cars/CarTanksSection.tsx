@@ -4,7 +4,9 @@ import {
   formatFillPercent,
   getFuelFillPercent,
 } from '../dashboard/car-card/car-card-utils'
+import { useTelemetryLiveness } from '../map/telemetry-liveness'
 import { useCarTelemetryLive } from '../map/useCarTelemetryLive'
+import { cn } from '../utils'
 import {
   distributeRemainFuel,
   formatVolume,
@@ -64,13 +66,21 @@ export function CarTanksSection({
       ? Math.max(0, telemetry.remainFuel)
       : null
   const fillPercent = getFuelFillPercent(remainFuel, totalCapacity)
+  const ingestedAt = telemetry?.createdAt ?? telemetry?.updatedAt ?? null
+  const liveness = useTelemetryLiveness(ingestedAt)
+  const isLive = liveness === 'live'
 
   return (
     <FuelTruckDiagram
       capacity={capacity}
       filled={filled}
       unitLabel={unitLabel}
-      className="border-primary/10 bg-linear-to-b from-primary/8 via-panel-wash-muted/50 to-panel-wash-muted/20 shadow-[0_0_40px_-18px] shadow-primary/40"
+      liveness={liveness}
+      className={cn(
+        isLive
+          ? 'border-primary/10 bg-linear-to-b from-primary/8 via-panel-wash-muted/50 to-panel-wash-muted/20 shadow-[0_0_40px_-18px] shadow-primary/40'
+          : 'border-base-content/8 bg-linear-to-b from-base-content/4 via-panel-wash-muted/40 to-panel-wash-muted/15',
+      )}
       leading={
         <MetricColumn>
           <MetricCell
@@ -78,6 +88,7 @@ export function CarTanksSection({
             value={`${formatVolume(capacity)} ${unitLabel}`}
           />
           <MetricCell
+            liveness={liveness}
             label={captionBeforeColon(labels.remainFuel({ volume: '' }))}
             value={
               remainFuel != null
@@ -86,13 +97,18 @@ export function CarTanksSection({
             }
           />
           <MetricCell
+            liveness={liveness}
             label={labels.fillLevel()}
             value={fillPercent != null ? formatFillPercent(fillPercent) : '—'}
           />
         </MetricColumn>
       }
       trailing={
-        <ResistancePanel labels={labels} resistance={telemetry?.resistance} />
+        <ResistancePanel
+          labels={labels}
+          resistance={telemetry?.resistance}
+          liveness={liveness}
+        />
       }
     />
   )

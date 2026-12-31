@@ -100,8 +100,8 @@ const fa: Translation = {
       emptyCell: "—",
     },
     carFuelMovements: {
-      action: "جابه‌جایی سوخت",
-      title: "جابه‌جایی سوخت",
+      action: "سرویس های انجام شده",
+      title: "سرویس های انجام شده",
       subtitle: "لیتر بارگیری یا سوخت رسانی‌شده",
       backToVehicle: "بازگشت به خودرو",
       loading: "در حال بارگذاری جابه‌جایی سوخت…",

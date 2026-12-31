@@ -118,18 +118,34 @@
   }
 }
 
-@keyframes car-status-blink {
-  0%,
-  100% {
-    opacity: 1;
+@keyframes car-status-live-halo {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.7;
   }
-  50% {
-    opacity: 0.15;
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
   }
 }
 
+.car-status-live-halo {
+  background: color-mix(in oklab, var(--color-success) 50%, transparent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .car-status-live-dot {
-    animation: car-status-blink 1.6s ease-in-out infinite;
+  .car-status-live-halo {
+    animation: car-status-live-halo 1.8s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-status-live-halo {
+    transform: scale(1.35);
+    opacity: 0.28;
   }
 }
