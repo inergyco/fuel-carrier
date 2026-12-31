@@ -161,7 +161,7 @@
   }
 }
 
-@keyframes telemetry-record-just-arrived {
+@keyframes record-just-arrived {
   0%,
   100% {
     background-color: transparent;
@@ -171,12 +171,12 @@
   }
 }
 
-.telemetry-record-just-arrived {
+.record-just-arrived {
   background-color: color-mix(in oklab, var(--color-warning) 22%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .telemetry-record-just-arrived {
-    animation: telemetry-record-just-arrived 0.8s ease-in-out 4;
+  .record-just-arrived {
+    animation: record-just-arrived 0.8s ease-in-out 4;
   }
 }

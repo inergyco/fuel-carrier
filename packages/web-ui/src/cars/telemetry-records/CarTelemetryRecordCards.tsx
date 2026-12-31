@@ -32,7 +32,7 @@ export function CarTelemetryRecordCards({
             className={cn(
               'rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4',
               record.updatedAt === justArrivedId &&
-                'telemetry-record-just-arrived',
+                'record-just-arrived',
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">

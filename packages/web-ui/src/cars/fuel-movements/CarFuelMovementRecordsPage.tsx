@@ -13,6 +13,7 @@ import { useCarTelemetryRecordsSearch } from '../telemetry-records/useCarTelemet
 import { CarFuelMovementList } from './CarFuelMovementList'
 import { CarFuelMovementListSkeleton } from './CarFuelMovementListSkeleton'
 import { useCarFuelMovements } from './useCarFuelMovements'
+import { useRefetchLiveFuelMovements } from './useRefetchLiveFuelMovements'
 
 type CarFuelMovementRecordsPageProps = {
   carId: string
@@ -24,7 +25,7 @@ export function CarFuelMovementRecordsPage({
   const { LL } = useI18nContext()
   const labels = LL.common.carFuelMovements
   const isMdUp = useMediaQuery(MEDIA_QUERIES.mdUp)
-  useCarTelemetryLive(api)
+  const liveTelemetryQuery = useCarTelemetryLive(api)
   const {
     page,
     limit,
@@ -35,12 +36,24 @@ export function CarFuelMovementRecordsPage({
     handlePageChange,
     handleLimitChange,
   } = useCarTelemetryRecordsSearch()
+  const isLivePage = (start == null || end == null) && page === 1
+  const liveUpdatedAt = liveTelemetryQuery.data?.find(
+    (marker) => marker.carId === carId,
+  )?.updatedAt
   const movementsQuery = useCarFuelMovements({
     carId,
     page,
     limit,
     start,
     end,
+    live: isLivePage,
+  })
+  useRefetchLiveFuelMovements({
+    carId,
+    enabled: isLivePage,
+    updatedAt: liveUpdatedAt,
+    page,
+    limit,
   })
   const result = movementsQuery.data
 
@@ -79,10 +92,15 @@ export function CarFuelMovementRecordsPage({
     return (
       <div
         className={
-          movementsQuery.isFetching ? 'opacity-60 transition-opacity' : undefined
+          movementsQuery.isFetching && movementsQuery.isPlaceholderData
+            ? 'opacity-60 transition-opacity'
+            : undefined
         }
       >
-        <CarFuelMovementList movements={result.items} />
+        <CarFuelMovementList
+          movements={result.items}
+          highlightNewest={isLivePage}
+        />
         <Pagination
           page={result.page}
           totalPages={result.totalPages}

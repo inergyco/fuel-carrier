@@ -3,6 +3,7 @@ import type {
   PaginatedResult,
 } from '@fuel-carrier/shared-types'
 import { api } from '../../api'
+import { CAR_TELEMETRY_FALLBACK_REFETCH_MS } from '../../map/useCarTelemetryLive'
 import { useQuery } from '../../query'
 
 export type CarFuelMovementFilters = {
@@ -11,6 +12,10 @@ export type CarFuelMovementFilters = {
   limit: number
   start?: string
   end?: string
+}
+
+type UseCarFuelMovementsOptions = CarFuelMovementFilters & {
+  live?: boolean
 }
 
 export const carFuelMovementKeys = {
@@ -24,6 +29,18 @@ export const carFuelMovementKeys = {
       filters.start,
       filters.end,
     ] as const,
+}
+
+export function useCarFuelMovements(options: UseCarFuelMovementsOptions) {
+  const live = options.live === true
+
+  return useQuery({
+    queryKey: carFuelMovementKeys.list(options),
+    queryFn: () => fetchCarFuelMovements(options),
+    placeholderData: (previous) => previous,
+    refetchInterval: live ? CAR_TELEMETRY_FALLBACK_REFETCH_MS : false,
+    refetchIntervalInBackground: false,
+  })
 }
 
 export function fetchCarFuelMovements(
@@ -46,14 +63,4 @@ export function fetchCarFuelMovements(
   return api
     .get('car-telemetry/movements', { searchParams })
     .json<PaginatedResult<CarFuelMovement>>()
-}
-
-export function useCarFuelMovements(filters: CarFuelMovementFilters) {
-  return useQuery({
-    queryKey: carFuelMovementKeys.list(filters),
-    queryFn: function loadCarFuelMovements() {
-      return fetchCarFuelMovements(filters)
-    },
-    placeholderData: (previous) => previous,
-  })
 }

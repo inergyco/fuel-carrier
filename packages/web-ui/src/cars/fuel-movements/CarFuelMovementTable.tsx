@@ -18,9 +18,13 @@ import { TelemetryModeBadge } from '../telemetry-records/TelemetryModeBadge'
 
 type CarFuelMovementTableProps = {
   movements: CarFuelMovement[]
+  justArrivedId?: string | null
 }
 
-export function CarFuelMovementTable({ movements }: CarFuelMovementTableProps) {
+export function CarFuelMovementTable({
+  movements,
+  justArrivedId = null,
+}: CarFuelMovementTableProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carFuelMovements
 
@@ -38,7 +42,14 @@ export function CarFuelMovementTable({ movements }: CarFuelMovementTableProps) {
       <DataTableBody>
         {movements.map(function renderMovement(movement) {
           return (
-            <DataTableRow key={movement.id}>
+            <DataTableRow
+              key={movement.id}
+              className={
+                movement.id === justArrivedId
+                  ? 'transition-none record-just-arrived'
+                  : undefined
+              }
+            >
               <DataTableCell className="whitespace-nowrap">
                 {formatRecordTimestamp(movement.recordedAt, locale)}
               </DataTableCell>

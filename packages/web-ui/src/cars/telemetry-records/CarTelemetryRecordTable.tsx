@@ -59,7 +59,7 @@ export function CarTelemetryRecordTable({
               key={record.updatedAt}
               className={
                 record.updatedAt === justArrivedId
-                  ? 'transition-none telemetry-record-just-arrived'
+                  ? 'transition-none record-just-arrived'
                   : undefined
               }
             >

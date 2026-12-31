@@ -1,5 +1,6 @@
 import type { CarFuelMovement } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { cn } from '../../utils'
 import { formatVolume } from '../fuel-truck'
 import {
   formatMeasure,
@@ -9,9 +10,13 @@ import { TelemetryModeBadge } from '../telemetry-records/TelemetryModeBadge'
 
 type CarFuelMovementCardsProps = {
   movements: CarFuelMovement[]
+  justArrivedId?: string | null
 }
 
-export function CarFuelMovementCards({ movements }: CarFuelMovementCardsProps) {
+export function CarFuelMovementCards({
+  movements,
+  justArrivedId = null,
+}: CarFuelMovementCardsProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carFuelMovements
 
@@ -21,7 +26,10 @@ export function CarFuelMovementCards({ movements }: CarFuelMovementCardsProps) {
         return (
           <li
             key={movement.id}
-            className="rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4"
+            className={cn(
+              'rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4',
+              movement.id === justArrivedId && 'record-just-arrived',
+            )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium tracking-tight">
