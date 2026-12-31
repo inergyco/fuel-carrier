@@ -53,38 +53,6 @@
     appearance: textfield;
   }
 
-  /*
-    DaisyUI 5 customizable select (`appearance: base-select`) inherits the
-    closed field's background onto `::picker(select)`. Keep the popper opaque
-    so table chrome cannot bleed through translucent field fills.
-  */
-  @supports (appearance: base-select) {
-    select.select::picker(select) {
-      background-color: var(--panel-overlay);
-      border-color: color-mix(
-        in oklab,
-        var(--color-base-content) 12%,
-        transparent
-      );
-      padding: 0.25rem;
-    }
-
-    select.select option {
-      border-radius: var(--radius-field);
-      background-color: transparent;
-    }
-
-    select.select option:checked,
-    select.select option:hover,
-    select.select option:focus-visible {
-      background-color: color-mix(
-        in oklab,
-        var(--color-base-content) 8%,
-        transparent
-      );
-    }
-  }
-
   /* DaisyUI 5 dropped default pointer cursors; restore for interactive chrome. */
   :where(
       button,
@@ -115,6 +83,49 @@
 
   input[type="search"]::-webkit-search-cancel-button {
     cursor: pointer;
+  }
+}
+
+/*
+  DaisyUI 5 customizable select (`appearance: base-select`) sets
+  `::picker(select) { background-color: inherit }`, so the popper picks up
+  the translucent field fill. These rules stay unlayered so they win over
+  DaisyUI and keep every dropdown on the opaque overlay.
+*/
+@supports (appearance: base-select) {
+  select::picker(select) {
+    background-color: var(--panel-overlay);
+    border-color: color-mix(
+      in oklab,
+      var(--color-base-content) 12%,
+      transparent
+    );
+    padding: 0.25rem;
+    /*
+      DaisyUI offsets the popper with margin-inline + translate, and the RTL
+      translate is keyed off the page direction. That leaves the menu beside
+      the control, especially for LTR selects such as the plate letter.
+      Keep the popper flush under the select in both directions.
+    */
+    margin: 0;
+    margin-block: 0.25rem;
+    translate: none;
+    min-inline-size: anchor-size(width);
+  }
+
+  select option {
+    border-radius: var(--radius-field);
+    background-color: transparent;
+  }
+
+  select option:checked,
+  select option:hover,
+  select option:focus-visible {
+    background-color: color-mix(
+      in oklab,
+      var(--color-base-content) 8%,
+      transparent
+    );
   }
 }
 

@@ -71,7 +71,7 @@ export function LicensePlatePicker({
               disabled={disabled}
               onChange={plate.handleLetterChange}
               onPaste={plate.handlePaste}
-              className="flex-[1.5]"
+              className="shrink-0"
             />
 
             <PlateDigitInput
