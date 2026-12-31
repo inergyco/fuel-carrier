@@ -1,4 +1,9 @@
 import type { CarTelemetryMarker } from "@fuel-carrier/shared-types";
+import type { TelemetryLiveness } from "../../map/telemetry-liveness";
+import { getFuelLevelColor } from "../../map/fuel-level";
+
+const STALE_FUEL_COLOR =
+  "color-mix(in oklab, var(--color-base-content) 38%, transparent)";
 
 export function getRemainFuelLiters(
   telemetry: CarTelemetryMarker | null,
@@ -25,3 +30,15 @@ export function getFuelFillPercent(
 
 export const formatFillPercent = (fillPercent: number) =>
   `${Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(fillPercent)}%`;
+
+export function getCarCardFuelColor(options: {
+  liveness: TelemetryLiveness;
+  remainFuel: number | null;
+  totalCapacityLiters: number;
+}): string {
+  if (options.liveness !== "live") {
+    return STALE_FUEL_COLOR;
+  }
+
+  return getFuelLevelColor(options.remainFuel, options.totalCapacityLiters);
+}

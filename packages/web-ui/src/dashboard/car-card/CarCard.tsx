@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { carFuelTypeLabel, formatVolume } from '../../cars'
 import { useTelemetryLiveness } from '../../map/telemetry-liveness'
 import { CAR_CARD_SHELL_CLASS_NAME } from '../../ui/car-card-shell'
+import { cn } from '../../utils'
 import { CarCardDetails } from './CarCardDetails'
 import { CarCardFooter } from './CarCardFooter'
 import { CarCardFuelSection } from './CarCardFuelSection'
@@ -63,11 +64,21 @@ export function CarCard({
       : null
 
   return (
-    <article className={CAR_CARD_SHELL_CLASS_NAME}>
+    <article
+      data-liveness={liveness}
+      className={cn(
+        CAR_CARD_SHELL_CLASS_NAME,
+        'transition-all duration-300',
+        isLive
+          ? 'border-primary/20 shadow-[0_0_32px_-18px] shadow-primary/35'
+          : 'border-base-content/8 shadow-none',
+      )}
+    >
       <CarCardWatermark
         fillPercent={fillPercent}
         remainFuel={remainFuel}
         totalCapacityLiters={totalCapacityLiters}
+        liveness={liveness}
       />
 
       <CarCardHeader
@@ -91,10 +102,15 @@ export function CarCard({
           totalCapacityLiters={totalCapacityLiters}
           remainFuelUnknown={labels.remainFuelUnknown()}
           fuelVolumeLabel={fuelVolumeLabel}
+          liveness={liveness}
         />
       </div>
 
-      <CarCardFooter detailsLink={detailsLink} actions={actions} />
+      <CarCardFooter
+        detailsLink={detailsLink}
+        actions={actions}
+        liveness={liveness}
+      />
     </article>
   )
 }

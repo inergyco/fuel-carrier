@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { getFuelLevelColor } from '../../map'
-import { formatFillPercent } from './car-card-utils'
+import type { TelemetryLiveness } from '../../map/telemetry-liveness'
+import { cn } from '../../utils'
+import { formatFillPercent, getCarCardFuelColor } from './car-card-utils'
 
 type CarCardFuelSectionProps = {
   remainFuel: number | null
@@ -8,6 +9,7 @@ type CarCardFuelSectionProps = {
   totalCapacityLiters: number
   remainFuelUnknown: string
   fuelVolumeLabel: ReactNode
+  liveness: TelemetryLiveness
 }
 
 export function CarCardFuelSection({
@@ -16,11 +18,23 @@ export function CarCardFuelSection({
   totalCapacityLiters,
   remainFuelUnknown,
   fuelVolumeLabel,
+  liveness,
 }: CarCardFuelSectionProps) {
-  const fuelColor = getFuelLevelColor(remainFuel, totalCapacityLiters)
+  const isLive = liveness === 'live'
+  const fuelColor = getCarCardFuelColor({
+    liveness,
+    remainFuel,
+    totalCapacityLiters,
+  })
 
   return (
-    <div className="mt-1 space-y-1.5">
+    <div
+      data-liveness={liveness}
+      className={cn(
+        'mt-1 space-y-1.5 transition-opacity duration-300',
+        isLive ? 'opacity-100' : 'opacity-55',
+      )}
+    >
       <div
         dir="ltr"
         className="flex items-center justify-between gap-2 text-xs tabular-nums"
