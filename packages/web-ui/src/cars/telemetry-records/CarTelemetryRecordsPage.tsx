@@ -1,6 +1,4 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
-import { useMemo } from 'react'
-import { lastCarTelemetryHistoryRange } from '@fuel-carrier/shared-types/car-telemetry'
 import { api } from '../../api'
 import { carTelemetryHistoryRangeError } from '../../map/car-telemetry-history-range-error'
 import { useCarTelemetryHistory } from '../../map/useCarTelemetryHistory'
@@ -16,6 +14,7 @@ import {
 import { CarLiveStatusGroup } from '../CarLiveStatusGroup'
 import { CarTelemetryRecordList } from './CarTelemetryRecordList'
 import { useCarTelemetryRecordsSearch } from './useCarTelemetryRecordsSearch'
+import { useRefetchLiveTelemetryHistory } from './useRefetchLiveTelemetryHistory'
 
 type CarTelemetryRecordsPageProps = {
   carId: string
@@ -27,7 +26,7 @@ export function CarTelemetryRecordsPage({
   const { LL } = useI18nContext()
   const labels = LL.common.carTelemetry
   const isMdUp = useMediaQuery(MEDIA_QUERIES.mdUp)
-  useCarTelemetryLive(api)
+  const liveTelemetryQuery = useCarTelemetryLive(api)
   const {
     page,
     limit,
@@ -38,21 +37,24 @@ export function CarTelemetryRecordsPage({
     handlePageChange,
     handleLimitChange,
   } = useCarTelemetryRecordsSearch({ limitToTelemetryWindow: true })
-  const requestedRange = useMemo(
-    function resolveRequestedRange() {
-      if (start && end) {
-        return { start, end }
-      }
-
-      return lastCarTelemetryHistoryRange()
-    },
-    [start, end],
-  )
+  const isLiveRange = start == null || end == null
+  const isLivePage = isLiveRange && page === 1
+  const liveUpdatedAt = liveTelemetryQuery.data?.find(
+    (marker) => marker.carId === carId,
+  )?.updatedAt
   const historyQuery = useCarTelemetryHistory(api, {
     carId,
-    start: requestedRange.start,
-    end: requestedRange.end,
+    start,
+    end,
     view: 'records',
+    page,
+    limit,
+    live: isLiveRange,
+  })
+  useRefetchLiveTelemetryHistory({
+    carId,
+    enabled: isLivePage,
+    updatedAt: liveUpdatedAt,
     page,
     limit,
   })
@@ -103,10 +105,15 @@ export function CarTelemetryRecordsPage({
     return (
       <div
         className={
-          historyQuery.isFetching ? 'opacity-60 transition-opacity' : undefined
+          historyQuery.isFetching && historyQuery.isPlaceholderData
+            ? 'opacity-60 transition-opacity'
+            : undefined
         }
       >
-        <CarTelemetryRecordList records={pageResult.items} />
+        <CarTelemetryRecordList
+          records={pageResult.items}
+          highlightNewest={isLivePage}
+        />
         <Pagination
           page={pageResult.page}
           totalPages={pageResult.totalPages}

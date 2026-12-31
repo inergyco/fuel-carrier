@@ -1,5 +1,7 @@
 import type { CarTelemetry } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { cn } from '../../utils'
+import { CarModeStatus } from '../CarModeStatus'
 import { formatVolume } from '../fuel-truck'
 import { formatResistanceMeasure } from '../resistance-status'
 import {
@@ -8,14 +10,15 @@ import {
   formatRecordTimestamp,
   formatSpeed,
 } from './formatTelemetryRecord'
-import { TelemetryModeBadge } from './TelemetryModeBadge'
 
 type CarTelemetryRecordCardsProps = {
   records: CarTelemetry[]
+  justArrivedId?: string | null
 }
 
 export function CarTelemetryRecordCards({
   records,
+  justArrivedId = null,
 }: CarTelemetryRecordCardsProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carTelemetry
@@ -26,13 +29,17 @@ export function CarTelemetryRecordCards({
         return (
           <li
             key={record.updatedAt}
-            className="rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4"
+            className={cn(
+              'rounded-2xl border border-base-content/8 bg-panel-wash/20 p-4',
+              record.updatedAt === justArrivedId &&
+                'telemetry-record-just-arrived',
+            )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium tracking-tight">
                 {formatRecordTimestamp(record.updatedAt, locale)}
               </p>
-              <TelemetryModeBadge mode={record.mode} />
+              <CarModeStatus mode={record.mode} isLive={true} />
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
               <RecordField

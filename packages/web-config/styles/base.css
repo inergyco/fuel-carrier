@@ -160,3 +160,23 @@
     opacity: 0.28;
   }
 }
+
+@keyframes telemetry-record-just-arrived {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--color-warning) 32%, transparent);
+  }
+}
+
+.telemetry-record-just-arrived {
+  background-color: color-mix(in oklab, var(--color-warning) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .telemetry-record-just-arrived {
+    animation: telemetry-record-just-arrived 0.8s ease-in-out 4;
+  }
+}

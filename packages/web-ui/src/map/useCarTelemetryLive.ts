@@ -11,7 +11,7 @@ export const carTelemetryKeys = {
   all: ['car-telemetry'] as const,
 }
 
-const FALLBACK_REFETCH_MS = 60_000
+export const CAR_TELEMETRY_FALLBACK_REFETCH_MS = 60_000
 
 export function fetchCarTelemetry(
   api: KyInstance,
@@ -68,7 +68,7 @@ export function useCarTelemetryLive(api: KyInstance) {
     queryFn: function loadCarTelemetry() {
       return fetchCarTelemetry(api)
     },
-    refetchInterval: FALLBACK_REFETCH_MS,
+    refetchInterval: CAR_TELEMETRY_FALLBACK_REFETCH_MS,
     refetchIntervalInBackground: false,
   })
 

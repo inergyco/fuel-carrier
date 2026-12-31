@@ -9,6 +9,7 @@ import {
   DataTableHeaderRow,
   DataTableRow,
 } from '../../ui/DataTable'
+import { CarModeStatus } from '../CarModeStatus'
 import { formatVolume } from '../fuel-truck'
 import { formatResistanceMeasure } from '../resistance-status'
 import {
@@ -17,14 +18,15 @@ import {
   formatRecordTimestamp,
   formatSpeed,
 } from './formatTelemetryRecord'
-import { TelemetryModeBadge } from './TelemetryModeBadge'
 
 type CarTelemetryRecordTableProps = {
   records: CarTelemetry[]
+  justArrivedId?: string | null
 }
 
 export function CarTelemetryRecordTable({
   records,
+  justArrivedId = null,
 }: CarTelemetryRecordTableProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carTelemetry
@@ -53,12 +55,19 @@ export function CarTelemetryRecordTable({
       <DataTableBody>
         {records.map(function renderRecord(record) {
           return (
-            <DataTableRow key={record.updatedAt}>
+            <DataTableRow
+              key={record.updatedAt}
+              className={
+                record.updatedAt === justArrivedId
+                  ? 'transition-none telemetry-record-just-arrived'
+                  : undefined
+              }
+            >
               <DataTableCell className="whitespace-nowrap">
                 {formatRecordTimestamp(record.updatedAt, locale)}
               </DataTableCell>
               <DataTableCell>
-                <TelemetryModeBadge mode={record.mode} />
+                <CarModeStatus mode={record.mode} isLive={true} />
               </DataTableCell>
               <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
                 {formatMeasure({
