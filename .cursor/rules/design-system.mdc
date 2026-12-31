@@ -1,6 +1,7 @@
 ---
 description: Futuristic, sleek, minimal, modern UI design language
-alwaysApply: true
+globs: apps/internal-panel/**,apps/external-panel/**,packages/web-ui/**,packages/web-config/**
+alwaysApply: false
 ---
 
 # Design system

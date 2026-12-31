@@ -1,0 +1,24 @@
+# Exclude from codebase indexing only. Agent can still open these via @-mention or Read.
+# Keep source, tests, SQL migrations, schemas, and locale dictionaries indexed.
+
+# Generated TypeScript / router output
+packages/i18n/src/i18n/i18n-types.ts
+packages/i18n/src/i18n/i18n-util.ts
+packages/i18n/src/i18n/i18n-util.sync.ts
+packages/i18n/src/i18n/i18n-util.async.ts
+**/routeTree.gen.ts
+
+# Drizzle kit snapshots (SQL migrations stay indexed)
+apps/api/drizzle/meta/*_snapshot.json
+
+# Historical QA write-ups — useful on demand, noisy in semantic search
+docs/qa-*.md
+
+# Scaffold READMEs that describe upstream templates, not this app
+apps/api/README.md
+apps/internal-panel/README.md
+apps/external-panel/README.md
+
+# Design-reference screenshots (binaries are usually default-ignored already)
+docs/external-redesign-assets/
+docs/external-panel-redesign-scenarios.pdf

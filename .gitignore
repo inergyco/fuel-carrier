@@ -5,6 +5,11 @@ node_modules
 
 .pnpm-store/
 
+# Generated caches / compiler artifacts (also keeps Cursor context smaller)
+**/.tanstack/
+**/*.tsbuildinfo
+**/coverage/
+
 # Mosquitto DB connection secrets (never commit real passwords)
 infra/mosquitto/config/secrets/postgres.conf
 docs/qa-security-audit-2026-09-09.md

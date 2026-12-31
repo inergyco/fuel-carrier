@@ -13,7 +13,6 @@ import { CarModeStatus } from '../CarModeStatus'
 import { formatVolume } from '../fuel-truck'
 import { formatResistanceMeasure } from '../resistance-status'
 import {
-  formatCoordinate,
   formatMeasure,
   formatRecordTimestamp,
   formatSpeed,
@@ -39,8 +38,6 @@ export function CarTelemetryRecordTable({
           <DataTableHeaderCell>{labels.mode()}</DataTableHeaderCell>
           <DataTableHeaderCell>{labels.speed()}</DataTableHeaderCell>
           <DataTableHeaderCell>{labels.remainFuel()}</DataTableHeaderCell>
-          <DataTableHeaderCell>{labels.latitude()}</DataTableHeaderCell>
-          <DataTableHeaderCell>{labels.longitude()}</DataTableHeaderCell>
           <DataTableHeaderCell>
             {labels.resistanceTankToGround()}
           </DataTableHeaderCell>
@@ -84,12 +81,6 @@ export function CarTelemetryRecordTable({
                   unit: labels.volumeUnit(),
                   empty: labels.emptyCell(),
                 })}
-              </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
-                {formatCoordinate(record.latitude)}
-              </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
-                {formatCoordinate(record.longitude)}
               </DataTableCell>
               <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
                 {formatResistanceMeasure({

@@ -1,0 +1,45 @@
+# Cursor / Grok Build: block Agent, Tab, @-mentions, and indexing.
+# Gitignore syntax. Source, tests, migrations, schemas, and app config stay accessible.
+
+# Dependencies and package-manager stores
+node_modules/
+.pnpm-store/
+.yarn/
+.pnp.*
+
+# Build and generated output
+**/dist/
+**/dev-dist/
+**/build/
+**/coverage/
+**/.vite/
+**/.tanstack/
+**/.turbo/
+**/.cache/
+*.tsbuildinfo
+*.map
+
+# Local deploy bundle (built artifacts for VPS upload)
+/deploy/
+
+# Logs and temp
+*.log
+logs/
+**/.temp/
+**/.tmp/
+.nyc_output/
+
+# Secrets — keep committed templates and non-secret panel env readable
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.development
+infra/mosquitto/config/secrets/postgres.conf
+
+# Other local AI / editor tooling state
+.kilo/
+.claude/
+
+# Default-ignored binaries are listed here for explicit project hygiene
+*.pdf

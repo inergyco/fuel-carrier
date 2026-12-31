@@ -1,6 +1,7 @@
 ---
-description: Function args and style conventions
-alwaysApply: true
+description: Function args, naming, file order, and arrow vs declaration style
+globs: **/*.ts,**/*.tsx,**/*.js,**/*.mjs,**/*.cjs
+alwaysApply: false
 ---
 
 # Function style and arguments

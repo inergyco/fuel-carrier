@@ -74,7 +74,7 @@ export function CarTelemetryRecordsPage({
       return (
         <ResourceListSkeleton
           variant={isMdUp ? 'table' : 'cards'}
-          columns={isMdUp ? 9 : 4}
+          columns={isMdUp ? 7 : 4}
           label={labels.loading()}
         />
       )

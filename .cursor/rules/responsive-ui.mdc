@@ -1,6 +1,7 @@
 ---
 description: Build responsive layouts for mobile, tablet, and desktop
-alwaysApply: true
+globs: apps/internal-panel/**,apps/external-panel/**,packages/web-ui/**
+alwaysApply: false
 ---
 
 # Responsive UI
