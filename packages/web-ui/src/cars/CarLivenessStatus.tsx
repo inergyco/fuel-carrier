@@ -1,39 +1,20 @@
-import type { CarTelemetryMarker } from '@fuel-carrier/shared-types'
-import { api } from '../api'
-import { useTelemetryLiveness } from '../map/telemetry-liveness'
-import {
-  carTelemetryKeys,
-  fetchCarTelemetry,
-} from '../map/useCarTelemetryLive'
-import { useQuery } from '../query'
 import { Skeleton } from '../ui'
 import { cn } from '../utils'
 
-export type CarLivenessStatusProps = {
-  carId: string
+export type CarLivenessStatusPillProps = {
+  isLive: boolean
+  ingestedAt: string | null
   onlineLabel: string
   offlineLabel: string
 }
 
-export function CarLivenessStatus({
-  carId,
+export function CarLivenessStatusPill({
+  isLive,
+  ingestedAt,
   onlineLabel,
   offlineLabel,
-}: CarLivenessStatusProps) {
-  // Reads the shared telemetry cache. The detail page tank section keeps the socket open.
-  const telemetryQuery = useQuery({
-    queryKey: carTelemetryKeys.all,
-    queryFn: () => fetchCarTelemetry(api),
-  })
-  const telemetry = findCarTelemetry(telemetryQuery.data, carId)
-  const ingestedAt = telemetry?.createdAt ?? telemetry?.updatedAt ?? null
-  const liveness = useTelemetryLiveness(ingestedAt)
-  const isLive = liveness === 'live'
+}: CarLivenessStatusPillProps) {
   const statusLabel = isLive ? onlineLabel : offlineLabel
-
-  if (telemetryQuery.isPending) {
-    return <CarLivenessStatusSkeleton />
-  }
 
   return (
     <p
@@ -82,8 +63,3 @@ export const CarLivenessStatusSkeleton = () => (
     <Skeleton className="h-4 w-12" />
   </span>
 )
-
-const findCarTelemetry = (
-  markers: CarTelemetryMarker[] | undefined,
-  carId: string,
-) => markers?.find((marker) => marker.carId === carId)

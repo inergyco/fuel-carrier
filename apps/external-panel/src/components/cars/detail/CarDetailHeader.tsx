@@ -4,7 +4,7 @@ import { useI18nContext } from "@fuel-carrier/i18n/react";
 import {
   CarCustodyActions,
   CarFuelingToggle,
-  CarLivenessStatus,
+  CarLiveStatusGroup,
   CarMqttCredentialsModals,
   CarOutputToggle,
   CarPricingModal,
@@ -29,7 +29,6 @@ import {
   ICON_STROKE_WIDTH,
   iconSmClassName,
 } from "@fuel-carrier/web-ui/ui";
-import { cn } from "@fuel-carrier/web-ui/utils";
 import { Link } from "@tanstack/react-router";
 import { carKeys, updateCarPricing } from "../../../lib/api/cars";
 import { getCarCustodyActionsLabels } from "../carCustodyLabels";
@@ -77,101 +76,101 @@ export function CarDetailHeader({
 
   return (
     <div className="mb-6 flex flex-col gap-4">
-      <div className={cn(carDetailDriverChipClassName, "py-1 pe-1")}>
-        <User
-          className={iconSmClassName}
-          strokeWidth={ICON_STROKE_WIDTH}
-          aria-hidden
-        />
-        <span className="min-w-0 truncate">
-          <span className="text-base-content/45">
-            {LL.externalPanel.cars.driver()}:{" "}
+      <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-3">
+        <div className={carDetailDriverChipClassName}>
+          <User
+            className={iconSmClassName}
+            strokeWidth={ICON_STROKE_WIDTH}
+            aria-hidden
+          />
+          <span className="min-w-0 truncate">
+            <span className="text-base-content/45">
+              {LL.externalPanel.cars.driver()}:{" "}
+            </span>
+            <span className="font-medium">{driverName}</span>
           </span>
-          <span className="font-medium">{driverName}</span>
-        </span>
-        <CarLivenessStatus
-          carId={car.id}
-          onlineLabel={LL.common.carStatus.online()}
-          offlineLabel={LL.common.carStatus.offline()}
-        />
-        <ContextMenu label={LL.common.moreActions()} className="shrink-0">
-          {canManage ? (
-            <>
-              <CarCustodyActions
-                car={car}
-                custody={custody}
-                labels={getCarCustodyActionsLabels(LL)}
-                layout="menu"
+          <ContextMenu label={LL.common.moreActions()} className="shrink-0">
+            {canManage ? (
+              <>
+                <CarCustodyActions
+                  car={car}
+                  custody={custody}
+                  labels={getCarCustodyActionsLabels(LL)}
+                  layout="menu"
+                />
+                <ContextMenuItem
+                  icon={
+                    <Banknote
+                      className={iconSmClassName}
+                      strokeWidth={ICON_STROKE_WIDTH}
+                      aria-hidden
+                    />
+                  }
+                  onClick={handleOpenPricing}
+                >
+                  {LL.externalPanel.cars.pricingAction()}
+                </ContextMenuItem>
+                <CarOutputToggle
+                  carId={car.id}
+                  licensePlate={car.licensePlate}
+                  presentation="menu"
+                />
+                <CarFuelingToggle
+                  carId={car.id}
+                  licensePlate={car.licensePlate}
+                  presentation="menu"
+                />
+                <ContextMenuItem
+                  icon={
+                    <KeyRound
+                      className={iconSmClassName}
+                      strokeWidth={ICON_STROKE_WIDTH}
+                      aria-hidden
+                    />
+                  }
+                  onClick={handleOpenMqttCredentials}
+                >
+                  {LL.externalPanel.cars.mqttCredentialsAction()}
+                </ContextMenuItem>
+              </>
+            ) : null}
+            <Link
+              to="/panel/cars/$carId/telemetry"
+              params={{ carId: car.id }}
+              role="menuitem"
+              tabIndex={-1}
+              className={contextMenuItemClassName()}
+            >
+              <Activity
+                className={iconSmClassName}
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden
               />
-              <ContextMenuItem
-                icon={
-                  <Banknote
-                    className={iconSmClassName}
-                    strokeWidth={ICON_STROKE_WIDTH}
-                    aria-hidden
-                  />
-                }
-                onClick={handleOpenPricing}
-              >
-                {LL.externalPanel.cars.pricingAction()}
-              </ContextMenuItem>
-              <CarOutputToggle
-                carId={car.id}
-                licensePlate={car.licensePlate}
-                presentation="menu"
+              <span className="min-w-0 truncate">
+                {LL.common.carTelemetry.action()}
+              </span>
+            </Link>
+            <Link
+              to="/panel/cars/$carId/fuel-movements"
+              params={{ carId: car.id }}
+              role="menuitem"
+              tabIndex={-1}
+              className={contextMenuItemClassName()}
+            >
+              <Droplets
+                className={iconSmClassName}
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden
               />
-              <CarFuelingToggle
-                carId={car.id}
-                licensePlate={car.licensePlate}
-                presentation="menu"
-              />
-              <ContextMenuItem
-                icon={
-                  <KeyRound
-                    className={iconSmClassName}
-                    strokeWidth={ICON_STROKE_WIDTH}
-                    aria-hidden
-                  />
-                }
-                onClick={handleOpenMqttCredentials}
-              >
-                {LL.externalPanel.cars.mqttCredentialsAction()}
-              </ContextMenuItem>
-            </>
-          ) : null}
-          <Link
-            to="/panel/cars/$carId/telemetry"
-            params={{ carId: car.id }}
-            role="menuitem"
-            tabIndex={-1}
-            className={contextMenuItemClassName()}
-          >
-            <Activity
-              className={iconSmClassName}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden
-            />
-            <span className="min-w-0 truncate">
-              {LL.common.carTelemetry.action()}
-            </span>
-          </Link>
-          <Link
-            to="/panel/cars/$carId/fuel-movements"
-            params={{ carId: car.id }}
-            role="menuitem"
-            tabIndex={-1}
-            className={contextMenuItemClassName()}
-          >
-            <Droplets
-              className={iconSmClassName}
-              strokeWidth={ICON_STROKE_WIDTH}
-              aria-hidden
-            />
-            <span className="min-w-0 truncate">
-              {LL.common.carFuelMovements.action()}
-            </span>
-          </Link>
-        </ContextMenu>
+              <span className="min-w-0 truncate">
+                {LL.common.carFuelMovements.action()}
+              </span>
+            </Link>
+          </ContextMenu>
+        </div>
+        <div className="max-sm:w-full sm:ms-auto">
+          <CarLiveStatusGroup carId={car.id} />
+        </div>
       </div>
 
       {car.pendingPricing ? (

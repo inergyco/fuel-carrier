@@ -1,4 +1,6 @@
 import { useI18nContext } from '@fuel-carrier/i18n/react'
+import { api } from '../../api'
+import { useCarTelemetryLive } from '../../map/useCarTelemetryLive'
 import {
   LocalizedDateTimeRangePicker,
   MEDIA_QUERIES,
@@ -6,6 +8,7 @@ import {
   QueryErrorState,
   useMediaQuery,
 } from '../../ui'
+import { CarLiveStatusGroup } from '../CarLiveStatusGroup'
 import { useCarTelemetryRecordsSearch } from '../telemetry-records/useCarTelemetryRecordsSearch'
 import { CarFuelMovementList } from './CarFuelMovementList'
 import { CarFuelMovementListSkeleton } from './CarFuelMovementListSkeleton'
@@ -21,6 +24,7 @@ export function CarFuelMovementRecordsPage({
   const { LL } = useI18nContext()
   const labels = LL.common.carFuelMovements
   const isMdUp = useMediaQuery(MEDIA_QUERIES.mdUp)
+  useCarTelemetryLive(api)
   const {
     page,
     limit,
@@ -93,17 +97,20 @@ export function CarFuelMovementRecordsPage({
   }
 
   return (
-    <section className="rounded-2xl border border-base-content/8 bg-panel-card p-4 backdrop-blur-sm md:p-6">
-      <div className="mb-4 w-full min-w-0 sm:max-w-md">
-        <LocalizedDateTimeRangePicker
-          label={LL.common.dateRange.label()}
-          value={draftRange}
-          onChange={handleRangeChange}
-          placeholder={LL.common.dateRange.placeholder()}
-          maxDate={new Date()}
-        />
-      </div>
-      {renderBody()}
-    </section>
+    <div className="flex flex-col gap-4">
+      <CarLiveStatusGroup carId={carId} />
+      <section className="rounded-2xl border border-base-content/8 bg-panel-card p-4 backdrop-blur-sm md:p-6">
+        <div className="mb-4 w-full min-w-0 sm:max-w-md">
+          <LocalizedDateTimeRangePicker
+            label={LL.common.dateRange.label()}
+            value={draftRange}
+            onChange={handleRangeChange}
+            placeholder={LL.common.dateRange.placeholder()}
+            maxDate={new Date()}
+          />
+        </div>
+        {renderBody()}
+      </section>
+    </div>
   )
 }

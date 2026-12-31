@@ -4,6 +4,7 @@ import { lastCarTelemetryHistoryRange } from '@fuel-carrier/shared-types/car-tel
 import { api } from '../../api'
 import { carTelemetryHistoryRangeError } from '../../map/car-telemetry-history-range-error'
 import { useCarTelemetryHistory } from '../../map/useCarTelemetryHistory'
+import { useCarTelemetryLive } from '../../map/useCarTelemetryLive'
 import {
   LocalizedDateTimeRangePicker,
   MEDIA_QUERIES,
@@ -12,6 +13,7 @@ import {
   ResourceListSkeleton,
   useMediaQuery,
 } from '../../ui'
+import { CarLiveStatusGroup } from '../CarLiveStatusGroup'
 import { CarTelemetryRecordList } from './CarTelemetryRecordList'
 import { useCarTelemetryRecordsSearch } from './useCarTelemetryRecordsSearch'
 
@@ -25,6 +27,7 @@ export function CarTelemetryRecordsPage({
   const { LL } = useI18nContext()
   const labels = LL.common.carTelemetry
   const isMdUp = useMediaQuery(MEDIA_QUERIES.mdUp)
+  useCarTelemetryLive(api)
   const {
     page,
     limit,
@@ -118,18 +121,21 @@ export function CarTelemetryRecordsPage({
   }
 
   return (
-    <section className="rounded-2xl border border-base-content/8 bg-panel-card p-4 backdrop-blur-sm md:p-6">
-      <div className="mb-4 w-full min-w-0 sm:max-w-md">
-        <LocalizedDateTimeRangePicker
-          label={LL.common.dateRange.label()}
-          value={draftRange}
-          onChange={handleRangeChange}
-          placeholder={LL.common.dateRange.placeholder()}
-          maxDate={new Date()}
-          error={rangeError}
-        />
-      </div>
-      {renderBody()}
-    </section>
+    <div className="flex flex-col gap-4">
+      <CarLiveStatusGroup carId={carId} />
+      <section className="rounded-2xl border border-base-content/8 bg-panel-card p-4 backdrop-blur-sm md:p-6">
+        <div className="mb-4 w-full min-w-0 sm:max-w-md">
+          <LocalizedDateTimeRangePicker
+            label={LL.common.dateRange.label()}
+            value={draftRange}
+            onChange={handleRangeChange}
+            placeholder={LL.common.dateRange.placeholder()}
+            maxDate={new Date()}
+            error={rangeError}
+          />
+        </div>
+        {renderBody()}
+      </section>
+    </div>
   )
 }
