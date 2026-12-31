@@ -1,8 +1,13 @@
+import { isResistanceOpenLine } from '@fuel-carrier/shared-types/car-telemetry'
 import type { TelemetryLiveness } from '../map/telemetry-liveness'
 import { ArrowRight } from '../icons/index'
 import { cn } from '../utils'
 import { MetricCell, MetricColumn } from './MetricColumn'
 import { ResistanceValue } from './ResistanceValue'
+import {
+  getResistanceStatus,
+  getResistanceStatusStyles,
+} from './resistance-status'
 
 export type ResistancePanelLabels = {
   resistanceTitle: () => string
@@ -73,10 +78,16 @@ export function ResistancePanel({
   return (
     <MetricColumn>
       {readings.map(function renderReading(reading) {
+        const status = isResistanceOpenLine(reading.value)
+          ? 'error'
+          : getResistanceStatus(reading.value)
+        const styles = isLive ? getResistanceStatusStyles(status) : null
+
         return (
           <MetricCell
             key={`${reading.fromLabel}-${reading.toLabel}`}
             liveness={liveness}
+            className={styles ? cn(styles.border, styles.bg) : undefined}
             label={
               <span dir="ltr" className="inline-flex items-center gap-1">
                 <span>{reading.fromLabel}</span>

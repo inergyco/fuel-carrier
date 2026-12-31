@@ -4,6 +4,10 @@ import {
   formatFillPercent,
   getFuelFillPercent,
 } from '../dashboard/car-card/car-card-utils'
+import {
+  getRemainFuelSurfaceStyles,
+  type FuelLevelSurfaceStyles,
+} from '../map/fuel-level'
 import { useTelemetryLiveness } from '../map/telemetry-liveness'
 import { useCarTelemetryLive } from '../map/useCarTelemetryLive'
 import { cn } from '../utils'
@@ -69,6 +73,10 @@ export function CarTanksSection({
   const ingestedAt = telemetry?.createdAt ?? telemetry?.updatedAt ?? null
   const liveness = useTelemetryLiveness(ingestedAt)
   const isLive = liveness === 'live'
+  const remainFuelStyles =
+    isLive && remainFuel != null
+      ? getRemainFuelSurfaceStyles(remainFuel, totalCapacity)
+      : null
 
   return (
     <FuelTruckDiagram
@@ -95,11 +103,13 @@ export function CarTanksSection({
                 ? `${formatVolume(remainFuel)} ${unitLabel}`
                 : labels.remainFuelUnknown()
             }
+            {...remainFuelMetricTone(remainFuelStyles)}
           />
           <MetricCell
             liveness={liveness}
             label={labels.fillLevel()}
             value={fillPercent != null ? formatFillPercent(fillPercent) : '—'}
+            {...remainFuelMetricTone(remainFuelStyles)}
           />
         </MetricColumn>
       }
@@ -112,4 +122,18 @@ export function CarTanksSection({
       }
     />
   )
+}
+
+function remainFuelMetricTone(styles: FuelLevelSurfaceStyles | null) {
+  if (styles == null) {
+    return {}
+  }
+
+  return {
+    style: {
+      borderColor: styles.borderColor,
+      backgroundColor: styles.backgroundColor,
+    },
+    valueStyle: { color: styles.color },
+  }
 }

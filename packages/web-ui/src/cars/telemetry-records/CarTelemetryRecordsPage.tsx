@@ -1,3 +1,4 @@
+import { getTotalTankCapacityLiters } from '@fuel-carrier/shared-types'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import { api } from '../../api'
 import { carTelemetryHistoryRangeError } from '../../map/car-telemetry-history-range-error'
@@ -18,10 +19,14 @@ import { useRefetchLiveTelemetryHistory } from './useRefetchLiveTelemetryHistory
 
 type CarTelemetryRecordsPageProps = {
   carId: string
+  tankCount: number
+  tankCapacityLiters: number
 }
 
 export function CarTelemetryRecordsPage({
   carId,
+  tankCount,
+  tankCapacityLiters,
 }: CarTelemetryRecordsPageProps) {
   const { LL } = useI18nContext()
   const labels = LL.common.carTelemetry
@@ -113,6 +118,10 @@ export function CarTelemetryRecordsPage({
         <CarTelemetryRecordList
           records={pageResult.items}
           highlightNewest={isLivePage}
+          totalCapacityLiters={getTotalTankCapacityLiters(
+            tankCount,
+            tankCapacityLiters,
+          )}
         />
         <Pagination
           page={pageResult.page}

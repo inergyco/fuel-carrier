@@ -9,6 +9,7 @@ import {
   DataTableHeaderRow,
   DataTableRow,
 } from '../../ui/DataTable'
+import { cn } from '../../utils'
 import { CarModeStatus } from '../CarModeStatus'
 import { formatVolume } from '../fuel-truck'
 import { formatResistanceMeasure } from '../resistance-status'
@@ -17,15 +18,21 @@ import {
   formatRecordTimestamp,
   formatSpeed,
 } from './formatTelemetryRecord'
+import {
+  getRemainFuelRecordTone,
+  getResistanceRecordTone,
+} from './telemetryRecordTone'
 
 type CarTelemetryRecordTableProps = {
   records: CarTelemetry[]
   justArrivedId?: string | null
+  totalCapacityLiters: number
 }
 
 export function CarTelemetryRecordTable({
   records,
   justArrivedId = null,
+  totalCapacityLiters,
 }: CarTelemetryRecordTableProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carTelemetry
@@ -51,6 +58,20 @@ export function CarTelemetryRecordTable({
       </DataTableHead>
       <DataTableBody>
         {records.map(function renderRecord(record) {
+          const remainFuelTone = getRemainFuelRecordTone({
+            value: record.remainFuel,
+            totalCapacityLiters,
+          })
+          const tankToGroundTone = getResistanceRecordTone(
+            record.resistance?.tankToGround,
+          )
+          const tankToNozzleTone = getResistanceRecordTone(
+            record.resistance?.tankToNozzle,
+          )
+          const groundToVehicleTone = getResistanceRecordTone(
+            record.resistance?.groundToVehicle,
+          )
+
           return (
             <DataTableRow
               key={record.updatedAt}
@@ -74,7 +95,10 @@ export function CarTelemetryRecordTable({
                   empty: labels.emptyCell(),
                 })}
               </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
+              <DataTableCell
+                className={cn('whitespace-nowrap', remainFuelTone?.className)}
+                style={remainFuelTone?.style}
+              >
                 {formatMeasure({
                   value: record.remainFuel,
                   format: formatVolume,
@@ -82,7 +106,9 @@ export function CarTelemetryRecordTable({
                   empty: labels.emptyCell(),
                 })}
               </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
+              <DataTableCell
+                className={cn('whitespace-nowrap', tankToGroundTone?.className)}
+              >
                 {formatResistanceMeasure({
                   value: record.resistance?.tankToGround,
                   unit: labels.resistanceUnit(),
@@ -90,7 +116,9 @@ export function CarTelemetryRecordTable({
                   empty: labels.emptyCell(),
                 })}
               </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
+              <DataTableCell
+                className={cn('whitespace-nowrap', tankToNozzleTone?.className)}
+              >
                 {formatResistanceMeasure({
                   value: record.resistance?.tankToNozzle,
                   unit: labels.resistanceUnit(),
@@ -98,7 +126,12 @@ export function CarTelemetryRecordTable({
                   empty: labels.emptyCell(),
                 })}
               </DataTableCell>
-              <DataTableCell className="whitespace-nowrap font-mono tabular-nums">
+              <DataTableCell
+                className={cn(
+                  'whitespace-nowrap',
+                  groundToVehicleTone?.className,
+                )}
+              >
                 {formatResistanceMeasure({
                   value: record.resistance?.groundToVehicle,
                   unit: labels.resistanceUnit(),

@@ -1,4 +1,5 @@
 import type { CarTelemetry } from '@fuel-carrier/shared-types'
+import type { ReactNode } from 'react'
 import { useI18nContext } from '@fuel-carrier/i18n/react'
 import { cn } from '../../utils'
 import { CarModeStatus } from '../CarModeStatus'
@@ -10,15 +11,22 @@ import {
   formatRecordTimestamp,
   formatSpeed,
 } from './formatTelemetryRecord'
+import {
+  getRemainFuelRecordTone,
+  getResistanceRecordTone,
+  type TelemetryRecordTone,
+} from './telemetryRecordTone'
 
 type CarTelemetryRecordCardsProps = {
   records: CarTelemetry[]
   justArrivedId?: string | null
+  totalCapacityLiters: number
 }
 
 export function CarTelemetryRecordCards({
   records,
   justArrivedId = null,
+  totalCapacityLiters,
 }: CarTelemetryRecordCardsProps) {
   const { LL, locale } = useI18nContext()
   const labels = LL.common.carTelemetry
@@ -59,6 +67,10 @@ export function CarTelemetryRecordCards({
                   unit: labels.volumeUnit(),
                   empty: labels.emptyCell(),
                 })}
+                tone={getRemainFuelRecordTone({
+                  value: record.remainFuel,
+                  totalCapacityLiters,
+                })}
               />
               <RecordField
                 label={labels.latitude()}
@@ -76,6 +88,7 @@ export function CarTelemetryRecordCards({
                   openLine: labels.resistanceOpenLine(),
                   empty: labels.emptyCell(),
                 })}
+                tone={getResistanceRecordTone(record.resistance?.tankToGround)}
               />
               <RecordField
                 label={labels.resistanceTankToNozzle()}
@@ -85,6 +98,7 @@ export function CarTelemetryRecordCards({
                   openLine: labels.resistanceOpenLine(),
                   empty: labels.emptyCell(),
                 })}
+                tone={getResistanceRecordTone(record.resistance?.tankToNozzle)}
               />
               <RecordField
                 label={labels.resistanceGroundToVehicle()}
@@ -94,6 +108,9 @@ export function CarTelemetryRecordCards({
                   openLine: labels.resistanceOpenLine(),
                   empty: labels.emptyCell(),
                 })}
+                tone={getResistanceRecordTone(
+                  record.resistance?.groundToVehicle,
+                )}
               />
             </dl>
           </li>
@@ -103,11 +120,38 @@ export function CarTelemetryRecordCards({
   )
 }
 
-function RecordField({ label, value }: { label: string; value: string }) {
+function RecordField({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: ReactNode
+  tone?: TelemetryRecordTone
+}) {
   return (
-    <div className="min-w-0">
-      <dt className="text-xs text-base-content/45">{label}</dt>
-      <dd className="mt-1 font-mono text-base-content/85 tabular-nums break-all">
+    <div
+      className={cn(
+        'min-w-0',
+        tone && 'rounded-lg border border-base-content/8 px-3 py-2',
+        tone?.className,
+      )}
+      style={tone?.style}
+    >
+      <dt
+        className={cn(
+          'text-xs',
+          tone ? 'opacity-70' : 'text-base-content/45',
+        )}
+      >
+        {label}
+      </dt>
+      <dd
+        className={cn(
+          'mt-1 font-mono tabular-nums break-all',
+          tone ? 'font-semibold' : 'text-base-content/85',
+        )}
+      >
         {value}
       </dd>
     </div>

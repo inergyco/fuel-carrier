@@ -9,8 +9,10 @@ export {
   FUEL_LEVELS,
   getFuelLevel,
   getFuelLevelColor,
+  getFuelLevelSurfaceStyles,
+  getRemainFuelSurfaceStyles,
 } from './fuel-level'
-export type { FuelLevel } from './fuel-level'
+export type { FuelLevel, FuelLevelSurfaceStyles } from './fuel-level'
 export { TrajectoryMapView } from './TrajectoryMapView'
 export type {
   TrajectoryMapViewLabels,

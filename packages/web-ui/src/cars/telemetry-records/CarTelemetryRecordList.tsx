@@ -7,11 +7,13 @@ import { useJustArrivedTelemetryRecord } from './useJustArrivedTelemetryRecord'
 type CarTelemetryRecordListProps = {
   records: CarTelemetry[]
   highlightNewest?: boolean
+  totalCapacityLiters: number
 }
 
 export function CarTelemetryRecordList({
   records,
   highlightNewest = false,
+  totalCapacityLiters,
 }: CarTelemetryRecordListProps) {
   const isMdUp = useMediaQuery(MEDIA_QUERIES.mdUp)
   const justArrivedId = useJustArrivedTelemetryRecord({
@@ -24,11 +26,16 @@ export function CarTelemetryRecordList({
       <CarTelemetryRecordCards
         records={records}
         justArrivedId={justArrivedId}
+        totalCapacityLiters={totalCapacityLiters}
       />
     )
   }
 
   return (
-    <CarTelemetryRecordTable records={records} justArrivedId={justArrivedId} />
+    <CarTelemetryRecordTable
+      records={records}
+      justArrivedId={justArrivedId}
+      totalCapacityLiters={totalCapacityLiters}
+    />
   )
 }

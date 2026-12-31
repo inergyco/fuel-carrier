@@ -23,3 +23,31 @@ export function getFuelLevelColor(
 ): string {
   return FUEL_LEVEL_COLORS[getFuelLevel(remainFuel, totalCapacityLiters)]
 }
+
+/** Background, border, and text for remaining-fuel bands. */
+export type FuelLevelSurfaceStyles = {
+  color: string
+  borderColor: string
+  backgroundColor: string
+}
+
+export function getFuelLevelSurfaceStyles(
+  level: FuelLevel,
+): FuelLevelSurfaceStyles {
+  const color = FUEL_LEVEL_COLORS[level]
+
+  return {
+    color,
+    borderColor: `color-mix(in oklab, ${color} 35%, transparent)`,
+    backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`,
+  }
+}
+
+export function getRemainFuelSurfaceStyles(
+  remainFuel: number | null | undefined,
+  totalCapacityLiters: number = FLEET_TOTAL_CAPACITY_LITERS,
+): FuelLevelSurfaceStyles {
+  return getFuelLevelSurfaceStyles(
+    getFuelLevel(remainFuel, totalCapacityLiters),
+  )
+}

@@ -36,5 +36,13 @@ export function CarTelemetryPage({ carId }: CarTelemetryPageProps) {
     );
   }
 
-  return <CarTelemetryRecordsPage carId={carId} />;
+  const car = carQuery.data;
+
+  return (
+    <CarTelemetryRecordsPage
+      carId={carId}
+      tankCount={car.tankCount}
+      tankCapacityLiters={car.tankCapacityLiters}
+    />
+  );
 }

@@ -48,5 +48,11 @@ export function CompanyCarTelemetryPage({
 
   const car: Car = carQuery.data
 
-  return <CarTelemetryRecordsPage carId={car.id} />
+  return (
+    <CarTelemetryRecordsPage
+      carId={car.id}
+      tankCount={car.tankCount}
+      tankCapacityLiters={car.tankCapacityLiters}
+    />
+  )
 }
