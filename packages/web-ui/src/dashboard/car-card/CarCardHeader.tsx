@@ -1,6 +1,7 @@
 import { Badge } from "../../ui/Badge";
 import { LicensePlate } from "../../ui/license-plate-picker";
 import type { TelemetryLiveness } from "../../map/telemetry-liveness";
+import { cn } from "../../utils";
 
 type CarCardHeaderProps = {
   licensePlate: string;
@@ -34,10 +35,20 @@ export function CarCardHeader({
       >
         <span
           aria-hidden
-          className={`size-2 shrink-0 rounded-full ${
-            isLive ? "bg-success" : "bg-base-content/30"
-          }`}
-        />
+          className="relative flex size-2 shrink-0 items-center justify-center"
+        >
+          {isLive ? (
+            <span className="car-status-live-halo pointer-events-none absolute inset-0 rounded-full" />
+          ) : null}
+          <span
+            className={cn(
+              "relative size-2 rounded-full",
+              isLive
+                ? "bg-success shadow-[0_0_8px] shadow-success/55"
+                : "bg-base-content/30",
+            )}
+          />
+        </span>
         {statusLabel}
       </p>
     </div>
